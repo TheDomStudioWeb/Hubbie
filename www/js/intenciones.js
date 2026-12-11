@@ -148,10 +148,13 @@
     return t ? vehiculoBonito(t) : null;
   }
   // «moto ciento cincuenta» → «moto 150», «cronos» → «Cronos»
+  // Modelos que el reconocedor escribe mal
+  const MODELOS_MAL = [[/\b(quid|kuid|cuid|kwi|qwid|quit|kid)\b/g, 'kwid'], [/\b(reina|crono)\b(?= (renault|kwid|usado|0|nuevo|$))/g, 'kwid'], [/\b(cronos|crono s)\b/g, 'cronos'], [/\b(eco sport|ecosport)\b/g, 'ecosport'], [/\b(onix|onyx|o nix)\b/g, 'onix'], [/\b(gol tren|goltren|gol trent)\b/g, 'gol trend'], [/\b(jilux|hylux|hilux)\b/g, 'hilux'], [/\b(sandero|san dero)\b/g, 'sandero']];
   function vehiculoBonito(t) {
+    MODELOS_MAL.forEach(([re, v]) => { t = t.replace(re, v); });
     const f = H.fichas(t);
     const partes = f.map(x => x.tipo === 'num' ? String(Math.round(x.valor)) : x.p);
-    const marcas = /^(fiat|ford|chevrolet|chevy|renault|peugeot|citroen|toyota|volkswagen|vw|nissan|jeep|ram|honda|hyundai|kia|suzuki|mitsubishi|motomel|zanella|gilera|corven|yamaha|bajaj|kawasaki|keller|mondial|cronos|argo|mobi|toro|strada|fiorino|gol|polo|virtus|amarok|vento|saveiro|onix|tracker|cruze|s10|ka|ranger|ecosport|focus|territory|maverick|kwid|sandero|logan|duster|stepway|kangoo|alaskan|208|2008|3008|partner|c3|c4|berlingo|corolla|etios|yaris|hilux|sw4|hiace|versa|kicks|frontier|march|sentra|tiida|renegade|compass|wave|biz|tornado|blitz|smash|ybr|fz|rouser|pulsar)$/;
+    const marcas = /^(fiat|ford|chevrolet|chevy|renault|peugeot|citroen|toyota|volkswagen|vw|nissan|jeep|ram|honda|hyundai|kia|suzuki|mitsubishi|motomel|zanella|gilera|corven|yamaha|bajaj|kawasaki|keller|mondial|cronos|argo|mobi|toro|strada|fiorino|gol|polo|virtus|amarok|vento|saveiro|onix|tracker|cruze|s10|ka|ranger|ecosport|focus|territory|maverick|kwid|sandero|logan|duster|stepway|kangoo|kwid|alaskan|208|2008|3008|partner|c3|c4|berlingo|corolla|etios|yaris|hilux|sw4|hiace|versa|kicks|frontier|march|sentra|tiida|renegade|compass|wave|biz|tornado|blitz|smash|ybr|fz|rouser|pulsar)$/;
     return partes.map(p => marcas.test(p) || p.length > 3 ? p[0].toUpperCase() + p.slice(1) : p).join(' ').replace(/\b0 ?(km|kilometros?)\b/i, '0 km').replace(/\bCero (Km|Kilometros?)\b/i, '0 km');
   }
 

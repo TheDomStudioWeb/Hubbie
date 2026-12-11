@@ -1,6 +1,11 @@
 package com.thedomstudio.hubbie;
 
 import android.Manifest;
+import android.content.Intent;
+import android.os.Bundle;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import java.util.ArrayList;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -203,6 +208,74 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
     protected void handleOnPause() { if (modoActiva) detener(); }
     @Override
     protected void handleOnResume() { if (activaPedida && llamada == null) main.postDelayed(this::arrancarActiva, 500); }
+
+    /* ── Reconocedor de Google (del teléfono), con control propio ── */
+    private SpeechRecognizer google;
+    private PluginCall llamadaG;
+    private String parcialG = "";
+    private final Runnable topeG = () -> cerrarG(parcialG);
+
+    @PluginMethod
+    public void escucharGoogle(PluginCall call) {
+        if (getPermissionState("microphone") != PermissionState.GRANTED) { requestPermissionForAlias("microphone", call, "permisoGoogle"); return; }
+        main.post(() -> arrancarG(call));
+    }
+    @PermissionCallback
+    private void permisoGoogle(PluginCall call) {
+        if (getPermissionState("microphone") == PermissionState.GRANTED) main.post(() -> arrancarG(call));
+        else call.reject("Sin permiso de micrófono");
+    }
+    private void arrancarG(PluginCall call) {
+        if (!SpeechRecognizer.isRecognitionAvailable(getContext())) { call.reject("Google no está disponible en este teléfono"); return; }
+        cerrarG(null);
+        if (modoActiva) detener(); // la escucha de «Hola Hubbie» suelta el micrófono
+        llamadaG = call; parcialG = "";
+        try {
+            if (google != null) { try { google.destroy(); } catch (Exception ignored) {} }
+            google = SpeechRecognizer.createSpeechRecognizer(getContext());
+            google.setRecognitionListener(new android.speech.RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle b) { notifyListeners("escuchando", new JSObject()); }
+                @Override public void onBeginningOfSpeech() {}
+                @Override public void onRmsChanged(float v) {}
+                @Override public void onBufferReceived(byte[] b) {}
+                @Override public void onEndOfSpeech() {}
+                @Override public void onError(int e) { cerrarG(parcialG); }
+                @Override public void onResults(Bundle b) {
+                    ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    cerrarG(r != null && !r.isEmpty() ? r.get(0) : parcialG);
+                }
+                @Override public void onPartialResults(Bundle b) {
+                    ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) {
+                        parcialG = r.get(0);
+                        JSObject o = new JSObject(); o.put("texto", parcialG); notifyListeners("parcial", o);
+                    }
+                }
+                @Override public void onEvent(int t, Bundle b) {}
+            });
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-AR");
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L);
+            google.startListening(i);
+            main.removeCallbacks(topeG);
+            main.postDelayed(topeG, call.getLong("maxMs", 12000L) + 3000L);
+        } catch (Exception e) { llamadaG = null; call.reject("No pude abrir el reconocedor de Google: " + e.getMessage()); }
+    }
+    /** Cierra la escucha de Google y entrega lo que haya (null = sin entregar). Siempre libera el micrófono. */
+    private void cerrarG(String texto) {
+        main.removeCallbacks(topeG);
+        if (google != null) { try { google.cancel(); google.destroy(); } catch (Exception ignored) {} google = null; }
+        if (llamadaG != null) {
+            PluginCall c = llamadaG; llamadaG = null;
+            JSObject r = new JSObject(); r.put("texto", texto == null ? "" : texto.trim()); c.resolve(r);
+        }
+        if (activaPedida && llamada == null) main.postDelayed(this::arrancarActiva, 500);
+    }
+    @PluginMethod
+    public void pararGoogle(PluginCall call) { main.post(() -> { cerrarG(parcialG); call.resolve(); }); }
 
     /* ── Resultados de Vosk ─────────────────────────────────────── */
     private String texto(String json) {

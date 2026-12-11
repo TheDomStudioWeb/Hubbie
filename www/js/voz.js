@@ -30,7 +30,11 @@
       const r = await OIDO.escuchar({ maxMs: maxMs || 12000 });
       return (r && r.texto) || '';
     }
-    if (GSR && cfg.motor === 'google') return escucharGoogle(maxMs);
+    if (OIDO && cfg.motor === 'google') {
+      // Reconocedor de Google manejado desde Hubbie: se corta solo por silencio, por tiempo o al tocar el botón
+      const r = await OIDO.escucharGoogle({ maxMs: maxMs || 12000 });
+      return (r && r.texto) || '';
+    }
     // Navegador (pruebas en la computadora)
     const SR = root.SpeechRecognition || root.webkitSpeechRecognition;
     if (!SR) throw new Error('sin_reconocedor');
@@ -44,40 +48,9 @@
       webRec.start();
     });
   }
-  // Google: el resultado se arma con los parciales y se cierra solo por silencio, por tope de tiempo
-  // o al tocar el botón. Así nunca queda «escuchando» colgado.
-  let cortarGoogle = null;
-  async function escucharGoogle(maxMs) {
-    try { const pm = await GSR.checkPermissions(); if (!pm || pm.speechRecognition !== 'granted') await GSR.requestPermissions(); } catch (e) {}
-    try { await GSR.stop(); } catch (e) {}
-    await new Promise(r => setTimeout(r, 300));
-    return new Promise((res) => {
-      let ultimo = '', fin = false, silencio = null, h1 = null, h2 = null;
-      const terminar = (t) => {
-        if (fin) return; fin = true;
-        clearTimeout(tope); clearTimeout(silencio); cortarGoogle = null;
-        try { h1 && h1.remove(); } catch (e) {} try { h2 && h2.remove(); } catch (e) {}
-        GSR.stop().catch(() => {});
-        res((t || ultimo || '').trim());
-      };
-      const tope = setTimeout(() => terminar(), (maxMs || 12000) + 3000);
-      cortarGoogle = () => terminar();
-      Promise.all([
-        GSR.addListener('partialResults', (d) => {
-          const t = d && d.matches && d.matches[0];
-          if (t) { ultimo = t; alParcial(t); clearTimeout(silencio); silencio = setTimeout(() => terminar(), 1800); }
-        }),
-        GSR.addListener('listeningState', (d) => { if (d && d.status === 'stopped') setTimeout(() => terminar(), 500); })
-      ]).then(([a, b]) => { h1 = a; h2 = b; if (fin) { try { a.remove(); b.remove(); } catch (e) {} } }).catch(() => {});
-      GSR.start({ language: 'es-AR', maxResults: 1, partialResults: true, popup: false })
-        .then((r) => { const t = r && r.matches && r.matches[0]; if (t) terminar(t); })
-        .catch(() => terminar());
-    });
-  }
   async function parar() {
-    if (cortarGoogle) { cortarGoogle(); return; }
+    try { if (OIDO && cfg.motor === 'google') { await OIDO.pararGoogle(); return; } } catch (e) {}
     try { if (OIDO) await OIDO.parar(); } catch (e) {}
-    try { if (GSR) await GSR.stop(); } catch (e) {}
     try { if (webRec) webRec.stop(); } catch (e) {}
   }
   async function preparar() { if (OIDO) await OIDO.preparar(); }
