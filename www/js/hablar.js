@@ -10,7 +10,7 @@
   /** Minúsculas, sin tildes ni signos; deja letras, números, espacios y «:». */
   function norm(t) {
     return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-      .replace(/ñ/g, 'n').replace(/[^a-z0-9:\s]/g, ' ').replace(/(\d):(\d)/g, '$1\u0001$2').replace(/:/g, ' ').replace(/\u0001/g, ':').replace(/\s+/g, ' ').trim();
+      .replace(/ñ/g, 'n').replace(/(\d)[.,](\d{3})\b/g, '$1$2').replace(/(\d)[.,](\d{3})\b/g, '$1$2').replace(/[^a-z0-9:\s]/g, ' ').replace(/(\d):(\d)/g, '$1\u0001$2').replace(/:/g, ' ').replace(/\u0001/g, ':').replace(/\s+/g, ' ').trim();
   }
 
   /* ── Números con palabras ───────────────────────────────────────── */

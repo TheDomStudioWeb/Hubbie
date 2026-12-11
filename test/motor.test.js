@@ -62,3 +62,12 @@ const charla = async (titulo, frases) => {
   db.leads.push({ id: '1700000000201', cliente: 'Carina Bustos', telefono: '2611112233', interes: 'Onix', asignado_a: 'Daniel', fecha_asignacion: '2026-12-01', hora_limite: '', estado: 'pendiente', hora_contacto: '' });
   await charla('Prueba real 5', ['cuántos lid vencidos hay', 'cambiemos la fecha de vencimiento al día jueves próximo', 'sí', 'busca el libro de daniel eduardo']);
 })();
+(async () => {
+  await new Promise(r => setTimeout(r, 3000));
+  const db = await Hub.datos(); db.personal.push({ nombre: 'Enzo Pacheco', rol: 'Asesor' }, { nombre: 'Valeria', rol: 'Asesor' });
+  Hub.supervisa = () => true;
+  Hub.contratos = async () => ({ ok: true, contratos: [{ numero: '101', responsable: 'Enzo Pacheco', estado: 'Vacío' }, { numero: '102', responsable: 'Enzo Pacheco', estado: 'Completo', cliente: 'Ana' }, { numero: '103', responsable: 'Valeria', estado: 'Vacío' }, { numero: '104', responsable: 'Daniel', estado: 'Rendido' }] });
+  Hub.stock = async () => ({ autos: [{ marca: 'Chevrolet', modelo: 'Corsa', version: 'Classic', anio: 2015, precio: 8000000 }, { marca: 'Fiat', modelo: 'Uno', anio: 2012, precio: 6000000 }] });
+  await charla('Prueba real 6', ['podés decirme qué contratos tienen los vendedores en su poder', 'Necesito saber qué contratos tiene Enzo Pacheco en su poder', 'qué contratos tengo', 'cuál es el precio de un chevrolet corsa dos mil quince', 'Dame el precio de un Chevrolet Classic 2015', 'Cuál es el auto más barato para que compre un cliente en el radar',
+    'armemos un plan para un cliente con un capital de 5 millones de pesos y cuotas por 300,000 mensuales', 'auto', 'no']);
+})();

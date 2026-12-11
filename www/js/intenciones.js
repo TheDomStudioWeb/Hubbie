@@ -58,6 +58,8 @@
     ['descartar', /\b(descarta(lo|la|r)?|ya compro|compro en otro lado|no le interesa|no quiere (saber )?nada|perdido|fuera|baja(lo)?|no califica)\b/],
     ['lead_noatiende', /\b(no (atiende|atendio|contesta|contesto|me contesta|me contesto|responde|respondio|me atiende|me atendio)|no lo (pude|puedo) (ubicar|contactar)|no la (pude|puedo) (ubicar|contactar)|apagado|buzon|sin respuesta)\b/],
     ['ent_nueva', /\b((hay|tengo|agenda(me)?|anota(me)?|carga(me)?|pacte|pactamos|arregle|coordine|quedamos en) (una )?(nueva )?entrevista|nueva entrevista|entrevista nueva|entrevista (con|para|a)|(viene|vienen|pasa|pasan) (a la agencia|por la agencia|manana|hoy|el|pasado)|(voy|vamos) a (su )?(casa|domicilio)|videollamada con|virtual con)\b/],
+    ['armador', /\b((que|cual|cuanto) plan|plan (le|para|que)|(armar|armamos|armemos|arma|armale|hacer|hacemos|hagamos) (un |el )?plan|capital de .*cuota|cuota.* capital de|que (le )?(podemos|puedo) (armar|ofrecer))\b/],
+    ['precio', /\b(precio|precios|cuanto (vale|cuesta|sale|esta)|valor de|que vale)\b(?!.*\b(guia|cca|toma)\b)/],
     ['lead_nuevo', /\b((necesito|quiero|quisiera|vamos a|voy a|hay que|tengo que|podes|podemos|me) (cargar|anotar|agregar|registrar|sumar|guardar|cargarme|anotarme) (un |una |el |este |otro )?(nuevo |nueva )?(lead|leads|cliente|clienta|prospecto|contacto|interesado|interesada|dato)|(cargame|anotame|carga|anota) (un |una )?(dato|lead)|(hay|tengo|entro|entraron|llego|me paso|me pasaron) (un |una )?(nuevo |nueva )?(lead|leads|cliente|prospecto|consulta|contacto|interesado|interesada)|(lead|cliente|prospecto|contacto|consulta) (nuevo|nueva)|nuevo (lead|cliente|prospecto|contacto)|nueva consulta|(anota|anotame|carga|cargame|agrega|agregame|registra|registrame|sumame|suma|guarda|guardame) (un |una |este |el )?(lead|cliente|prospecto|contacto|consulta|interesado|interesada))\b/],
 
     // Estados de lead
@@ -77,7 +79,7 @@
     // Herramientas
     ['armador', /\b(arm(a|e|o)mos (un )?plan|arma(me|le)? (un )?plan|armar (un )?plan|plan para|que (le )?puedo ofrecer|calcula(me|le)? (un |el )?plan|cuanto (le )?da (el plan|con)|calificar? (a|un)|en que plan (entra|va))\b/],
     ['guia', /\b(guia|cca|planilla|cuanto (da|vale|toma|se toma|tomamos|le tomamos) (en la guia|por|el|la|un|una)|valor de toma|cuanto toman)\b/],
-    ['radar', /\b(radar|stock|en (las )?agencias|que hay (de|en)|busca(me|r)? (un|una|el|la)? ?(auto|camioneta|usado|moto)?|tenes (un|una|algun|alguna)|cuanto (esta|sale|cuesta|valen?) (un|una|el|la))\b/],
+    ['radar', /\b(mas barato|mas economico|mas barata|mas economica|radar|stock|en (las )?agencias|que hay (de|en)|busca(me|r)? (un|una|el|la)? ?(auto|camioneta|usado|moto)?|tenes (un|una|algun|alguna)|cuanto (esta|sale|cuesta|valen?) (un|una|el|la))\b/],
     ['contratos', /\b(contrato|contratos|sellado|rendir|rendicion)\b/],
     ['padrinos', /\b(padrino|padrinos|cumple|cumpleanos|cumplen|saludo|saludos|referidos)\b/],
     ['entrada', /\b(llegue|ya llegue|estoy en la agencia|marca(r|me)? (la )?entrada|marca(r|me)? (el )?ingreso|ficha(r|me)?( la entrada)?|entre a trabajar)\b/],
@@ -95,7 +97,8 @@
   function detectar(texto) {
     const s = limpiar(texto);
     if (!s) return { intent: 'vacio', s };
-    if (/^(si|sii|dale|confirma(lo|do)?|confirmo|listo|de una|ok|okey|oka|correcto|perfecto|exacto|eso|asi es|claro|joya|bien|va|vamos|guarda(lo)?|carga(lo)?)( (dale|si|confirma(lo)?|gracias|nomas|joya))?$/.test(s)) return { intent: 'si', s };
+    const SI = '(si|sii|dale|confirma(lo|do)?|confirmo|listo|de una|ok|okey|oka|correcto|perfecto|exacto|eso|asi es|claro|joya|bien|va|vamos|guarda(lo)?|carga(lo)?|hacelo|adelante|gracias|nomas|por favor)';
+    if (new RegExp('^' + SI + '( ' + SI + ')*$').test(s)) return { intent: 'si', s };
     if (/^(no|nop|nope|negativo|para no|no no)$/.test(s)) return { intent: 'no', s };
     for (const [intent, re] of R) if (tiene(s, re)) return { intent, s };
     return { intent: 'desconocido', s };
@@ -153,7 +156,7 @@
   }
   // «moto ciento cincuenta» → «moto 150», «cronos» → «Cronos»
   // Modelos que el reconocedor escribe mal
-  const MODELOS_MAL = [[/\b(quid|kuid|cuid|kwi|qwid|quit|kid)\b/g, 'kwid'], [/\b(reina|crono)\b(?= (renault|kwid|usado|0|nuevo|$))/g, 'kwid'], [/\b(cronos|crono s)\b/g, 'cronos'], [/\b(eco sport|ecosport)\b/g, 'ecosport'], [/\b(onix|onyx|o nix)\b/g, 'onix'], [/\b(gol tren|goltren|gol trent)\b/g, 'gol trend'], [/\b(jilux|hylux|hilux)\b/g, 'hilux'], [/\b(sandero|san dero)\b/g, 'sandero']];
+  const MODELOS_MAL = [[/\b(quid|kuid|cuid|kwi|qwid|quit|kid)\b/g, 'kwid'], [/\b(reina|crono)\b(?= (renault|kwid|usado|0|nuevo|$))/g, 'kwid'], [/\b(cronos|crono s)\b/g, 'cronos'], [/\b(corza|corssa|cosa)\b(?= (chevrolet|classic|\d|dos|19|20|en|usado|$))/g, 'corsa'], [/\b(eco sport|ecosport)\b/g, 'ecosport'], [/\b(onix|onyx|o nix)\b/g, 'onix'], [/\b(gol tren|goltren|gol trent)\b/g, 'gol trend'], [/\b(jilux|hylux|hilux)\b/g, 'hilux'], [/\b(sandero|san dero)\b/g, 'sandero']];
   function vehiculoBonito(t) {
     MODELOS_MAL.forEach(([re, v]) => { t = t.replace(re, v); });
     const f = H.fichas(t);
@@ -256,7 +259,7 @@
       const despues = w.slice(x.fin + 1, x.fin + 5).join(' ');
       const v = x.valor;
       if (v < 1000 && !x.mult) return; // años, cilindradas o cantidad de meses
-      if (/\b(por mes|mensual|de cuota|por cuota|mensuales|al mes|cada mes)\b/.test(despues) || /\b(cuota|pagar|paga|puede pagar|pagaria|anticipo|mensual)\b/.test(antes)) out.cuota = v;
+      if (/\b(por mes|mensual|de cuota|por cuota|mensuales|al mes|cada mes)\b/.test(despues) || /\b(cuotas?|pagar|paga|puede pagar|pagaria|anticipos?|mensual(es)?)\b/.test(antes)) out.cuota = v;
       else if (/\b(usado|auto|entrega|toma|su auto|un auto que vale|moto que vale|vale)\b/.test(antes) || /\b(en (el|su) (usado|auto)|de usado|en usado)\b/.test(despues)) out.usado = v;
       else if (/\b(capital|ahorro|ahorros|efectivo|contado|tiene|junto|cash|plata)\b/.test(antes) || /\b(en efectivo|ahorrados|de capital|en mano)\b/.test(despues)) out.efectivo = (out.efectivo || 0) + v;
       else if (out.cuota == null && v <= 1500000) out.cuota = v;

@@ -314,8 +314,18 @@
   }
 
   /* ── Radar y Guía ───────────────────────────────────────────────── */
-  async function radar(texto) {
+  async function radar(texto, siNoHayNada) {
     const v = I.vehiculo(texto);
+    const sN = H.norm(texto);
+    // «¿Cuál es el auto más barato del radar?»
+    if (/\bmas (barat|economic)/.test(sN) && (!v.texto || /^(auto|autos|usado|usados|cliente|para|compre|vehiculo)( |$)/.test(v.texto))) {
+      let st0; try { st0 = await Hub().stock(); } catch (e) { return ok('No pude abrir el Radar. Revisá la conexión.'); }
+      const anioHoy = new Date().getFullYear();
+      const L0 = (st0.autos || []).map(a => ({ a, x5: A.precioX5(a) })).filter(o => o.x5 && (/0 ?km|cero|nuevo/.test(sN) ? o.a.anio >= anioHoy : o.a.anio < anioHoy)).sort((x, y) => x.x5 - y.x5);
+      if (!L0.length) return ok('No hay unidades con precio en el Radar hoy.');
+      const b0 = L0[0].a;
+      return ok(`El más económico del Radar es ${b0.marca} ${b0.modelo} ${b0.anio}, a ${H.montoEnVoz(L0[0].x5)} precio X5.`, { tarjeta: { titulo: 'Radar · más económicos', filas: L0.slice(0, 10).map(o => ({ t: `${o.a.marca} ${o.a.modelo} ${o.a.version || ''} ${o.a.anio || ''}`.replace(/\s+/g, ' '), s: `${H.pesos(o.x5)} precio X5${o.a.km != null ? ' · ' + o.a.km.toLocaleString('es-AR') + ' km' : ''}`, url: o.a.url || '' })) } });
+    }
     // «Buscá a Daniel Eduardo»: si lo buscado es un cliente y no un auto, se muestra el cliente
     if (v.texto && !v.anio) {
       const db = await Hub().datos();
@@ -325,13 +335,17 @@
     if (!v.texto) { pend = { tipo: 'radar', esperando: 'vehiculo' }; return ok('¿Qué auto busco? Decime marca, modelo y año si lo sabés.'); }
     let st;
     try { st = await Hub().stock(); } catch (e) { return ok(/sin_permiso/.test(e.message) ? 'Tu usuario no tiene acceso al Radar.' : 'No pude abrir el Radar. Revisá la conexión.'); }
-    const pals = v.texto.split(' ').filter(w => w.length > 1);
-    const L = (st.autos || []).filter(a => coincide(`${a.marca} ${a.modelo} ${a.version || ''}`, pals) && (!v.anio || a.anio === v.anio)).map(a => ({ a, x5: A.precioX5(a) })).filter(o => o.x5).sort((x, y) => x.x5 - y.x5);
+    let pals = v.texto.split(' ').filter(w => w.length > 1);
+    const filtrar = (ps) => (st.autos || []).filter(a => coincide(`${a.marca} ${a.modelo} ${a.version || ''}`, ps) && (!v.anio || a.anio === v.anio));
+    let base = filtrar(pals);
+    if (!base.length) { const otra = pals.map(w => ALIAS_GUIA[w] || w).join(' ').split(' '); if (otra.join(' ') !== pals.join(' ')) { base = filtrar(otra); } }
+    if (!base.length && siNoHayNada) return null;
+    const L = base.map(a => ({ a, x5: A.precioX5(a) })).filter(o => o.x5).sort((x, y) => x.x5 - y.x5);
     const que = H.titulo(v.texto) + (v.anio ? ' ' + v.anio : '');
     if (!L.length) return ok(`No hay ${que} en el Radar hoy.`);
     const min = L[0], max = L[L.length - 1];
     let t = L.length === 1 ? `Hay un ${que} en el Radar, a ${H.montoEnVoz(min.x5)} precio X5` : `Hay ${L.length} ${que} en el Radar, de ${H.montoEnVoz(min.x5)} a ${H.montoEnVoz(max.x5)} precio X5`;
-    t += `. El más económico es ${min.a.marca} ${min.a.modelo} ${min.a.anio}${min.a.km != null ? ', con ' + Math.round(min.a.km / 1000) + ' mil kilómetros' : ''}.`;
+    t += L.length === 1 ? `${min.a.km != null ? ', con ' + Math.round(min.a.km / 1000) + ' mil kilómetros' : ''}.` : `. El más económico es ${min.a.marca} ${min.a.modelo} ${min.a.anio}${min.a.km != null ? ', con ' + Math.round(min.a.km / 1000) + ' mil kilómetros' : ''}.`;
     return ok(t, { tarjeta: { titulo: `Radar · ${que}`, filas: L.slice(0, 12).map(o => ({ t: `${o.a.marca} ${o.a.modelo} ${o.a.version || ''} ${o.a.anio || ''}`.replace(/\s+/g, ' '), s: `${H.pesos(o.x5)} precio X5${o.a.km != null ? ' · ' + o.a.km.toLocaleString('es-AR') + ' km' : ''}`, url: o.a.url || '' })) } });
   }
   // Nombres con que se dice un modelo y cómo figura en la guía
@@ -431,16 +445,41 @@
     let r;
     try { r = await Hub().contratos(); } catch (e) { return ok('No pude leer los contratos. Revisá la conexión.'); }
     if (!r || !r.ok) return ok(r && r.error === 'sin_permiso' ? 'Tu usuario no tiene acceso a los contratos.' : 'No pude leer los contratos.');
-    const mios = (r.contratos || []).filter(c => String(c.responsable) === yo());
     const s = H.norm(texto);
+    const todos = r.contratos || [];
+    const enPoder = (c) => !['Rendido', 'Anulado', 'Disponible'].includes(c.estado);
+    const resumen = (L) => {
+      const n = {}; L.forEach(c => { n[c.estado] = (n[c.estado] || 0) + 1; });
+      return Object.entries(n).map(([e, k]) => `${k} ${e.toLowerCase()}${k > 1 && /o$/.test(e) ? 's' : ''}`).join(', ');
+    };
+    // ¿De quién? Un vendedor nombrado, todo el equipo, o los propios
+    const db = await Hub().datos();
+    const nombres = [...new Set([...(db.personal || []).map(p => p.nombre), ...todos.map(c => c.responsable).filter(Boolean)])];
+    const quien = nombres.map(n => ({ n, sc: H.parecido(s, n) })).filter(o => o.sc >= 1.5 || (o.sc >= .8 && H.norm(o.n).split(' ').length === 1)).sort((a, b) => b.sc - a.sc)[0];
+    const equipo = /\b(vendedores|asesores|equipo|todos|cada uno|cada vendedor|el resto)\b/.test(s) && !/\bmios\b(?!.*\bsino\b)/.test(s.replace(/no los mios sino/, ''));
+    if (quien && quien.n !== yo()) {
+      const L = todos.filter(c => String(c.responsable) === quien.n && enPoder(c));
+      if (!L.length) return ok(`${quien.n} no tiene contratos en su poder.`);
+      return ok(`${quien.n} tiene ${L.length} ${L.length === 1 ? 'contrato' : 'contratos'} en su poder: ${resumen(L)}.`, { tarjeta: { titulo: `Contratos · ${quien.n}`, filas: L.map(c => ({ t: `Contrato ${c.numero}`, s: `${c.estado}${c.cliente ? ' · ' + c.cliente : ''}` })) } });
+    }
+    if (equipo || /\bsino (lo|los) de\b/.test(s)) {
+      const L = todos.filter(c => enPoder(c) && c.responsable && String(c.responsable) !== yo());
+      if (!L.length) return ok('Ningún vendedor tiene contratos en su poder.');
+      const por = {}; L.forEach(c => { (por[c.responsable] = por[c.responsable] || []).push(c); });
+      const orden = Object.entries(por).sort((a, b) => b[1].length - a[1].length);
+      return ok(`Hay ${L.length} contratos en poder de ${orden.length} ${orden.length === 1 ? 'persona' : 'personas'}: ${orden.slice(0, 5).map(([n, c]) => `${n} ${c.length}`).join(', ')}${orden.length > 5 ? ' y más' : ''}.`,
+        { tarjeta: { titulo: 'Contratos en poder del equipo', filas: orden.map(([n, c]) => ({ t: n, s: `${c.length} · ${resumen(c)}` })) } });
+    }
+    const mios = todos.filter(c => String(c.responsable) === yo());
     if (/sellado|rendir|rendicion/.test(s)) {
       const deber = mios.filter(c => ['Completo', 'Cargado', 'Recibido'].includes(c.estado));
       const total = deber.reduce((a, c) => a + (Number(c.sellado_debido) || 0), 0);
       if (!deber.length) return ok('No tenés sellados pendientes de rendir.');
       return ok(`Tenés ${deber.length} ${deber.length === 1 ? 'contrato' : 'contratos'} con sellado por rendir, ${H.montoEnVoz(total)} en total.`, { tarjeta: { titulo: 'Sellados por rendir', filas: deber.map(c => ({ t: `Contrato ${c.numero}`, s: `${c.cliente || 'sin cliente'} · ${c.estado} · ${H.pesos(c.sellado_debido)}` })) } });
     }
-    const vacios = mios.filter(c => c.estado === 'Vacío'), completos = mios.filter(c => c.estado === 'Completo');
-    return ok(`Tenés ${mios.length} contratos a tu nombre: ${vacios.length} vacíos y ${completos.length} completos sin cargar. Los cambios de estado se hacen en el Hub.`, { tarjeta: { titulo: 'Tus contratos', filas: mios.filter(c => !['Rendido', 'Anulado'].includes(c.estado)).map(c => ({ t: `Contrato ${c.numero}`, s: `${c.estado}${c.cliente ? ' · ' + c.cliente : ''}` })) }, accion: null });
+    const L = mios.filter(enPoder);
+    if (!L.length) return ok('No tenés contratos en tu poder.' + (Hub().supervisa() ? ' Si querés ver los del equipo, decime: contratos de los vendedores.' : ''));
+    return ok(`Tenés ${L.length} ${L.length === 1 ? 'contrato' : 'contratos'} en tu poder: ${resumen(L)}. Los cambios de estado se hacen en el Hub.`, { tarjeta: { titulo: 'Tus contratos', filas: L.map(c => ({ t: `Contrato ${c.numero}`, s: `${c.estado}${c.cliente ? ' · ' + c.cliente : ''}` })) } });
   }
   async function padrinos(texto) {
     let r;
@@ -603,6 +642,10 @@
       case 'vencidos': case 'leads_hoy': case 'ent_hoy': case 'ent_proxima': case 'dia': case 'meta': case 'dias': case 'ent_donde':
         return consultar(d.intent, texto);
       case 'radar': return radar(texto);
+      case 'precio': {
+        const r = await radar(texto, true);
+        return r || guia(texto);
+      }
       case 'guia': return guia(texto);
       case 'armador': {
         const datos = I.plan(texto);
@@ -782,7 +825,7 @@
     if (p.tipo === 'plan') {
       const dd = p.datos, k = p.esperando, extra = I.plan(texto);
       if (nuevo && fuerte.includes(d.intent) && d.intent !== 'armador') { pend = null; return null; }
-      if (k === 'cuota') { const m = H.montos(s)[0]; if (m && m.valor >= 1000) dd.cuota = m.valor; else return ok('¿Cuánto por mes? Por ejemplo: 400 mil.'); }
+      if (k === 'cuota') { const m = H.montos(s)[0]; if (m && m.valor >= 1000) dd.cuota = m.valor; else if (m && m.valor >= 50 && m.valor < 5000) dd.cuota = m.valor * 1000; else return ok('¿Cuánto por mes? Por ejemplo: 400 mil.'); }
       if (k === 'capital') {
         if (/\b(no|nada|sin|cero)\b/.test(s) && !H.montos(s).some(m => m.valor >= 1000)) { dd.sinCapital = true; dd.efectivo = 0; }
         else { if (extra.usado) dd.usado = extra.usado; if (extra.efectivo) dd.efectivo = extra.efectivo; if (!extra.usado && !extra.efectivo) { const m = H.montos(s)[0]; if (m) dd.efectivo = m.valor; } }

@@ -28,7 +28,7 @@ const casos = [
   ['cuál es la próxima', 'ent_proxima'],
   ['dónde es la entrevista con gomez', 'ent_donde'],
   ['busca un gol trend 2018 en el radar', 'radar'],
-  ['cuánto está una hilux 2020 en las agencias', 'radar'],
+  ['cuánto está una hilux 2020 en las agencias', 'precio'],
   ['cuánto da la guía por un corsa 2012', 'guia'],
   ['armemos un plan para juan tiene cuatro millones puede pagar cuatrocientos mil por mes quiere un usado lo necesita en seis meses', 'armador'],
   ['qué le puedo ofrecer a alguien con ocho millones y quinientos mil de cuota', 'armador'],
@@ -98,3 +98,10 @@ let mal5 = 0;
 for (const [t, e] of oido3) { const r = I.detectar(t).intent; if (r !== e) { mal5++; console.log('✗', JSON.stringify(t), '→', r, '(esperaba', e + ')'); } }
 console.log(`oído 3: ${oido3.length - mal5}/${oido3.length}`);
 if (mal5) process.exitCode = 1;
+const oido4 = [['si confirmado', 'si'], ['sí dale por favor', 'si'], ['un corza dos mil quince en el radar', 'radar'], ['cuál es el precio de un chevrolet corsa dos mil quince', 'precio'], ['Dame el precio de un Chevrolet Classic 2015', 'precio'],
+  ['tengo un cliente con un capital de 5 millones de pesos y cuotas por 300,000 mensuales Qué plan le podemos armar', 'armador'], ['armemos un plan para un cliente con un capital de 5 millones de pesos y cuotas por 300,000 mensuales', 'armador'],
+  ['podés decirme qué contratos tienen los vendedores en su poder', 'contratos'], ['Necesito saber qué contratos tiene Enzo Pacheco en su poder', 'contratos'], ['Cuál es el auto más barato para que compre un cliente en el radar', 'radar']];
+let mal6 = 0;
+for (const [t, e] of oido4) { const r = I.detectar(t).intent; if (r !== e) { mal6++; console.log('✗', JSON.stringify(t), '→', r, '(esperaba', e + ')'); } }
+console.log(`oído 4: ${oido4.length - mal6}/${oido4.length}`);
+if (mal6) process.exitCode = 1;
