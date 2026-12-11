@@ -67,6 +67,17 @@ Para los asesores, jefes de ventas y gerencia de X5 que usan el Hub en un teléf
 - «Practiquemos objeciones»: Hubbie hace de cliente, el vendedor responde y Hubbie le da una respuesta que funciona y lo que no conviene decir.
 - «¿Cómo respondo "lo tengo que hablar con mi señora"?»
 
+## Consultas de supervisión (Gerente, Jefe de Ventas, Referente, Supervisor)
+
+Quien supervisa puede preguntar por un vendedor nombrándolo, con o sin apellido:
+
+- «Buscame la entrevista de Julia que tuvo Mauro Macera» → busca la entrevista de Julia solo entre las de Mauro (también las ya cerradas; muestra la más reciente).
+- «Pasame las entrevistas de ayer vencidas de Mauro» / «Entrevistas sin cerrar de Mauro» → las entrevistas que ya pasaron y siguen «Pendiente» (falta cargar si hubo venta, seguimiento o no vino).
+- «¿Qué entrevistas tuvo Mauro ayer?» → la lista del día con el resultado de cada una.
+- «¿Qué leads vencidos tiene Mauro?», «¿Qué tiene Mauro mañana?».
+
+Sin nombre, la supervisión ve todo el equipo. Un asesor solo ve lo suyo: si pregunta por otro vendedor, Hubbie le dice que eso lo ve la supervisión. También entiende «ayer» y «anteayer».
+
 ## «¿Cómo te fue?» después de llamar y de entrevistar
 
 Hubbie pregunta solo por el resultado, para que el vendedor no tenga que acordarse de cargarlo.
