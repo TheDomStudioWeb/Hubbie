@@ -1,0 +1,45 @@
+// Conversaciones completas con un Hub simulado
+globalThis.window = globalThis;
+require('../www/js/hablar.js'); require('../www/js/intenciones.js'); require('../www/js/armador.js'); require('../www/js/objeciones-x5.js');
+const hoy = Hablar.iso(new Date());
+const ayer = Hablar.iso(Hablar.sumar(new Date(), -1));
+const db = {
+  agenda: [{ id: '1700000000001', cliente: 'Laura Díaz', vehiculo: 'Gol Trend', asesor: 'Daniel', fecha: hoy, hora: '23:30', estado: 'pendiente', resultado: '', lugar: 'Domicilio', domicilio: 'Belgrano 123, Godoy Cruz', lead_id: '1700000000099' }],
+  leads: [
+    { id: '1700000000099', cliente: 'Laura Díaz', telefono: '2614445566', interes: 'Gol Trend', asignado_a: 'Daniel', fecha_asignacion: ayer, hora_limite: '', estado: 'entrevista_pactada', hora_contacto: 5 },
+    { id: '1700000000010', cliente: 'Juan Pérez', telefono: '2615551234', interes: 'Cronos', asignado_a: 'Daniel', fecha_asignacion: ayer, hora_limite: '10:00', estado: 'pendiente', hora_contacto: '' },
+    { id: '1700000000011', cliente: 'Marta Gómez', telefono: '2617778899', interes: 'Moto 150', asignado_a: 'Daniel', fecha_asignacion: hoy, hora_limite: '', estado: 'pendiente', hora_contacto: '' },
+  ],
+  personal: [{ nombre: 'Daniel', rol: 'Asesor' }], flota: [{ nombre: 'Cronos gris' }, { nombre: 'Kangoo' }], metas: [{ mes: hoy.slice(0, 7), asesor: 'Daniel', meta: 8 }], padrinos_saludar: 2
+};
+const guardados = [];
+globalThis.Hub = {
+  usuario: () => ({ nombre: 'Daniel', rol: 'Asesor' }), supervisa: () => false, soloLectura: () => false,
+  datos: async () => db,
+  guardar: async (a, t, d) => { guardados.push([a, t, d]); const L = t === 'leads' ? db.leads : db.agenda; const i = L.findIndex(x => x.id === d.id); if (a === 'add') L.push(d); else Object.assign(L[i], d); return { ok: true }; },
+  reglasArmador: async () => null, stock: async () => ({ autos: [{ marca: 'Volkswagen', modelo: 'Gol Trend', version: 'Pack I', anio: 2018, precio: 9000000, km: 85000 }, { marca: 'Volkswagen', modelo: 'Gol Trend', version: 'Highline', anio: 2018, precio: 10500000, km: 60000 }] }),
+  baseSimulador: async () => null,
+  guia: async () => ({ mes: '2026-12', marcas: { CHEVROLET: { CORSA: [['CLASSIC 1.4 LS', { '2012': 9500000, '2011': 9000000 }], ['CLASSIC 1.4 LT', { '2012': 10200000 }]] } } }),
+};
+require('../www/js/motor.js');
+const charla = async (titulo, frases) => {
+  console.log('\n━━ ' + titulo);
+  for (const f of frases) { const r = await Motor.procesar(f); console.log('  🗣 ' + f + '\n  🤖 ' + (r ? r.decir : '(nada)') + (r && r.accion ? '  [' + JSON.stringify(r.accion) + ']' : '')); }
+};
+(async () => {
+  await charla('Lead nuevo de a partes', ['Hubbie, hay un lead nuevo, Pedro Ruiz, quiere un Cronos', 'dos seis uno cuatro tres dos uno cero nueve ocho', 'de marketplace', 'mañana a las diez', 'no, el teléfono es 261 432 1099', 'dale']);
+  await charla('Lead nuevo de una', ['cargame un cliente ana lopez 2614443322 busca una moto ciento diez vino de la web', 'hoy', 'sí']);
+  await charla('No atendió y reprogramo', ['juan perez no atendió', 'sí', 'lo llamo mañana a las once', 'dale']);
+  await charla('Vencidos y llamar', ['qué leads tengo vencidos', 'llamalo']);
+  await charla('Convertir en entrevista', ['convertí el lead de marta gomez en entrevista el viernes a las 18', 'en la agencia', 'confirmá']);
+  await charla('Entrevista a domicilio', ['pacté entrevista con carlos sosa el sábado a las 10 a domicilio', 'un amarok', 'san martín 2417 ciudad', 'con la kangoo', 'sí']);
+  await charla('Resultado', ['laura díaz no vino', 'sí']);
+  await charla('Día y meta', ['qué tengo hoy', 'cómo voy con la meta', 'cuántos días hábiles quedan']);
+  await charla('Radar y guía', ['busca un gol trend 2018 en el radar', 'cuánto da la guía por un corsa', 'dos mil doce']);
+  await charla('Armador', ['armemos un plan para juan tiene cuatro millones puede pagar cuatrocientos mil por mes quiere un usado lo necesita en seis meses', 'sí', '2615551234', 'referido', 'hoy', 'sí']);
+  await charla('Objeciones', ['practiquemos objeciones', 'bueno, te entiendo, ¿qué día te queda bien?', 'no', 'cómo respondo lo tengo que hablar con mi señora']);
+  await charla('Seguimiento con nota', ['pasá a juan perez a seguimiento quiere esperar a cobrar el aguinaldo', 'sí']);
+  await charla('Venta', ['venta con marta gómez contrato 12345']);
+  await charla('Cancelar', ['hay un lead nuevo', 'cancelá']);
+  console.log('\nGuardados en el Hub:'); guardados.forEach(g => console.log('  ', g[0], g[1], JSON.stringify(g[2]).slice(0, 220)));
+})();

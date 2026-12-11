@@ -1,0 +1,9 @@
+node_modules/
+android/app/src/main/assets/vosk-es/
+android/app/build/
+android/build/
+android/.gradle/
+android/app/src/main/assets/public/
+android/capacitor-cordova-android-plugins/
+*.apk
+www/capacitor.js

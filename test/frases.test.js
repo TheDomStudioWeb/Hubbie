@@ -1,0 +1,72 @@
+const I = require('../www/js/intenciones.js');
+const ahora = new Date(2026, 11, 10, 11, 0);
+const casos = [
+  ['Hubbie, hay un lead nuevo: Juan Pérez, 261 555 1234, quiere un Cronos', 'lead_nuevo'],
+  ['cargame un cliente juan perez busca una moto ciento cincuenta lo llamo mañana a las diez', 'lead_nuevo'],
+  ['anotá un lead de marketplace', 'lead_nuevo'],
+  ['hubbie hay un nuevo lead laura diaz dos seis uno cuatro cuatro cuatro cinco cinco seis seis quiere un gol trend vino de meta', 'lead_nuevo'],
+  ['juan perez no atendió', 'lead_noatiende'],
+  ['lo llamé y no contesta', 'lead_noatiende'],
+  ['pasá a juan perez a seguimiento quiere esperar a cobrar el aguinaldo', 'seguimiento'],
+  ['descartá a juan perez ya compró en otro lado', 'descartar'],
+  ['a juan perez lo llamo el jueves a la tarde', 'reprogramar'],
+  ['pasame el lead de gomez para el lunes', 'reprogramar'],
+  ['qué leads tengo vencidos', 'vencidos'],
+  ['a quién me falta llamar', 'vencidos'],
+  ['qué leads tengo para hoy', 'leads_hoy'],
+  ['llamalo', 'llamar'],
+  ['mandale un whatsapp', 'whatsapp'],
+  ['hubbie convertí el lead de juan perez en entrevista el viernes a las 18 en la agencia', 'ent_desde_lead'],
+  ['juan perez viene mañana a las once', 'ent_nueva'],
+  ['pacté entrevista con gomez virtual hoy a las veinte', 'ent_nueva'],
+  ['hay una entrevista nueva laura diaz el sabado a las diez a domicilio en godoy cruz', 'ent_nueva'],
+  ['juan perez no vino', 'ent_novino'],
+  ['me canceló gomez', 'ent_novino'],
+  ['la entrevista con juan quedó en seguimiento lo piensa con la señora', 'seguimiento'],
+  ['venta con juan perez contrato 12345', 'ent_venta'],
+  ['qué entrevistas tengo hoy', 'ent_hoy'],
+  ['cuál es la próxima', 'ent_proxima'],
+  ['dónde es la entrevista con gomez', 'ent_donde'],
+  ['busca un gol trend 2018 en el radar', 'radar'],
+  ['cuánto está una hilux 2020 en las agencias', 'radar'],
+  ['cuánto da la guía por un corsa 2012', 'guia'],
+  ['armemos un plan para juan tiene cuatro millones puede pagar cuatrocientos mil por mes quiere un usado lo necesita en seis meses', 'armador'],
+  ['qué le puedo ofrecer a alguien con ocho millones y quinientos mil de cuota', 'armador'],
+  ['qué contratos tengo sin cargar', 'contratos'],
+  ['cuánto tengo que rendir de sellado', 'contratos'],
+  ['a qué padrinos me toca escribir esta semana', 'padrinos'],
+  ['quién cumple años hoy', 'padrinos'],
+  ['hubbie llegué', 'entrada'],
+  ['marcá la salida', 'salida'],
+  ['qué tengo hoy', 'dia'],
+  ['cómo voy con la meta', 'meta'],
+  ['cuántos días hábiles quedan', 'dias'],
+  ['practiquemos objeciones', 'objeciones'],
+  ['cómo respondo lo tengo que hablar con mi señora', 'objeciones'],
+  ['dale', 'si'], ['sí confirmá', 'si'], ['cancelá', 'cancelar'], ['no', 'no'],
+];
+let mal = 0;
+for (const [t, e] of casos) { const r = I.detectar(t).intent; if (r !== e) { mal++; console.log('✗', JSON.stringify(t), '→', r, '(esperaba', e + ')'); } }
+console.log(`intenciones: ${casos.length - mal}/${casos.length}`);
+
+const show = (f, t) => console.log(f, '|', t, '→', JSON.stringify(I[f](t, ahora)));
+show('lead', 'Hubbie, hay un lead nuevo: Juan Pérez, 261 555 1234, quiere un Cronos');
+show('lead', 'cargame un cliente juan perez busca una moto ciento cincuenta lo llamo mañana a las diez');
+show('lead', 'hubbie hay un nuevo lead laura diaz dos seis uno cuatro cuatro cuatro cinco cinco seis seis quiere un gol trend vino de meta');
+show('lead', 'anotá un lead de marketplace');
+show('lead', 'un cronos para juan perez el telefono es doscientos sesenta y uno quinientos cincuenta y cinco doce treinta y cuatro');
+show('entrevista', 'hubbie convertí el lead de juan perez en entrevista el viernes a las 18 en la agencia');
+show('entrevista', 'hay una entrevista nueva laura diaz el sabado a las diez a domicilio en godoy cruz');
+show('entrevista', 'pacté entrevista con gomez virtual hoy a las veinte');
+show('referencia', 'juan perez no atendió');
+show('referencia', 'pasá a juan perez a seguimiento quiere esperar a cobrar el aguinaldo');
+show('referencia', 'a juan perez lo llamo el jueves a la tarde');
+show('referencia', 'me canceló gomez');
+show('referencia', 'venta con juan perez contrato 12345');
+show('nota', 'pasá a juan perez a seguimiento quiere esperar a cobrar el aguinaldo');
+show('nota', 'descartá a juan perez ya compró en otro lado');
+show('plan', 'armemos un plan para juan tiene cuatro millones puede pagar cuatrocientos mil por mes quiere un usado lo necesita en seis meses');
+show('plan', 'plan para una moto 150 cuota de 120 mil sin capital');
+show('plan', 'qué le puedo ofrecer a alguien con ocho millones y quinientos mil de cuota');
+show('vehiculo', 'busca un gol trend 2018 en el radar');
+show('vehiculo', 'cuánto da la guía por un corsa dos mil doce');

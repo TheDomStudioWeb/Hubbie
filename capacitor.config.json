@@ -1,0 +1,8 @@
+{
+  "appId": "com.thedomstudio.hubbie",
+  "appName": "Hubbie",
+  "webDir": "www",
+  "backgroundColor": "#161618",
+  "android": { "allowMixedContent": false },
+  "plugins": { "SystemBars": { "style": "DARK", "insetsHandling": "css" } }
+}

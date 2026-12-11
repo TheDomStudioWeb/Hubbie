@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161618">
+<title>Hubbie · Hub Comercial X5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  --x5: #E3182D; --x5-strong: #B80F22; --x5-text: #FF5266; --x5-soft: rgba(227, 24, 45, .15);
+  --bg: #161618; --surface: #1B1B1D; --surface-2: #232326; --surface-3: #2C2C30;
+  --line: rgba(255, 255, 255, .08); --line-strong: rgba(255, 255, 255, .16);
+  --text: #F2F2F3; --muted: #A3A7AD; --faint: #6F737A; --silver: #D6D8DB;
+  --ok: #2fd18a; --ok-soft: rgba(47, 209, 138, .13); --bad: #ff7a85; --bad-soft: rgba(255, 122, 133, .13);
+  --gold: #d4af37;
+  --r: 16px; --r-sm: 10px;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 500 16px/1.45 Montserrat, system-ui, sans-serif; }
+body { background: radial-gradient(900px 520px at 50% -12%, rgba(227, 24, 45, .14), transparent 62%), var(--bg); overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+.hidden { display: none !important; }
+.app { height: 100%; display: flex; flex-direction: column; padding: calc(var(--safe-t) + 10px) 16px calc(var(--safe-b) + 10px); max-width: 560px; margin: 0 auto; }
+
+/* Encabezado */
+.top { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.top img { height: 26px; width: auto; }
+.marca { display: flex; flex-direction: column; line-height: 1.05; }
+.marca b { font-weight: 800; letter-spacing: .14em; font-size: .95rem; text-transform: uppercase; }
+.marca small { color: var(--muted); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.top .sp { flex: 1; }
+.chipU { font-size: .75rem; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 10px; max-width: 42vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+.icon svg { width: 20px; height: 20px; stroke: var(--text); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Escena central */
+.escena { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.charla { flex: 1; overflow-y: auto; padding: 12px 2px 8px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+.burbuja { max-width: 88%; padding: 11px 14px; border-radius: 18px; font-size: .95rem; animation: entra .25s ease-out; }
+.burbuja.yo { align-self: flex-end; background: var(--surface-3); border-bottom-right-radius: 6px; color: var(--text); }
+.burbuja.hb { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.burbuja.hb::before { content: 'HUBBIE'; display: block; font-size: .62rem; letter-spacing: .14em; font-weight: 800; color: var(--x5-text); margin-bottom: 3px; }
+@keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tarjeta { align-self: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; animation: entra .3s ease-out; }
+.tarjeta h3 { margin: 0; padding: 11px 14px; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+.fila { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+.fila:last-child { border-bottom: 0; }
+.fila .tx { flex: 1; min-width: 0; }
+.fila .t { font-weight: 700; font-size: .92rem; }
+.fila .s { color: var(--muted); font-size: .8rem; }
+.fila.mal .s { color: var(--bad); }
+.fila.bien .t::after { content: ' ✓'; color: var(--ok); }
+.fila a { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); }
+.fila a svg { width: 18px; height: 18px; stroke: var(--text); fill: none; stroke-width: 1.8; }
+.vacio { margin: auto; text-align: center; color: var(--muted); padding: 10px 18px; }
+.vacio h2 { color: var(--text); font-size: 1.35rem; font-weight: 800; margin: 0 0 6px; }
+.vacio p { margin: 0; font-size: .92rem; }
+
+/* Botón de hablar */
+.mando { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 6px; }
+.estado { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; min-height: 1.2em; text-align: center; }
+.parcial { min-height: 1.4em; color: var(--text); font-size: .95rem; text-align: center; padding: 0 10px; opacity: .85; }
+.mic { position: relative; width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--x5); cursor: pointer; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(227, 24, 45, .35), inset 0 -3px 0 rgba(0,0,0,.2); transition: transform .15s; }
+.mic:active { transform: scale(.96); }
+.mic svg { width: 38px; height: 38px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; }
+.mic::before, .mic::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--x5); opacity: 0; }
+body[data-st="escucha"] .mic::before { animation: onda 1.4s ease-out infinite; }
+body[data-st="escucha"] .mic::after { animation: onda 1.4s ease-out .7s infinite; }
+body[data-st="piensa"] .mic { background: var(--surface-3); box-shadow: none; }
+body[data-st="habla"] .mic { background: var(--x5-strong); }
+@keyframes onda { from { transform: scale(.9); opacity: .7; } to { transform: scale(1.45); opacity: 0; } }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; width: 100%; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 9px 14px; font-size: .82rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.chip:active { background: var(--surface-3); }
+.escribir { display: flex; gap: 8px; width: 100%; }
+.escribir input { flex: 1; min-width: 0; height: 46px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); padding: 0 14px; outline: none; }
+.escribir input:focus { border-color: var(--x5); }
+.escribir button { width: 46px; height: 46px; border-radius: 12px; border: 0; background: var(--surface-3); cursor: pointer; display: grid; place-items: center; }
+.escribir svg { width: 20px; height: 20px; stroke: var(--text); fill: none; stroke-width: 1.8; }
+.firma { text-align: center; font-size: .66rem; color: var(--faint); padding-top: 8px; letter-spacing: .02em; }
+.firma b { color: var(--gold); font-weight: 600; }
+
+/* Ingreso */
+.ingreso { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.ingreso .hero { text-align: center; }
+.ingreso .hero img { height: 54px; margin-bottom: 14px; }
+.ingreso h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.ingreso h1 span { color: var(--x5); }
+.ingreso p { color: var(--muted); margin: 6px 0 0; font-size: .92rem; }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.campo select, .campo input { height: 50px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); padding: 0 14px; outline: none; }
+.btn { height: 52px; border-radius: 12px; border: 0; background: var(--x5); color: #fff; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.btn:disabled { opacity: .5; }
+.btn.sec { background: var(--surface-2); border: 1px solid var(--line-strong); }
+.aviso { font-size: .8rem; color: var(--muted); text-align: center; }
+.error { color: var(--bad); font-size: .85rem; text-align: center; min-height: 1.2em; }
+
+/* Ajustes */
+.velo { position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 5; }
+.hoja { position: fixed; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; background: var(--surface); border-top: 1px solid var(--line-strong); border-radius: 22px 22px 0 0; padding: 18px 18px calc(var(--safe-b) + 18px); transform: translateY(105%); transition: transform .25s ease; z-index: 6; max-width: 560px; margin: 0 auto; }
+.abierta .velo { opacity: 1; pointer-events: auto; }
+.abierta .hoja { transform: none; }
+.hoja h2 { margin: 0 0 14px; font-size: 1rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.opc { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.opc div { flex: 1; }
+.opc small { display: block; color: var(--muted); font-size: .78rem; }
+.opc select { max-width: 52%; height: 40px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); padding: 0 8px; }
+.sw { appearance: none; width: 48px; height: 28px; border-radius: 999px; background: var(--surface-3); position: relative; cursor: pointer; transition: background .2s; flex: none; }
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; }
+.sw:checked { background: var(--x5); }
+.sw:checked::after { left: 23px; }
+input[type=range] { width: 46%; accent-color: var(--x5); }
+.pend { font-size: .72rem; color: var(--bad); }
+</style>
+</head>
+<body data-st="quieto">
+
+<div class="app">
+  <!-- Ingreso con el usuario del Hub -->
+  <section id="vIngreso" class="ingreso hidden">
+    <div class="hero">
+      <img src="img/x5-logo-blanco.png" alt="X5 Argentina">
+      <h1>Hub<span>bie</span></h1>
+      <p>Tu asistente de voz del Hub Comercial.<br>Sin IA: lo que decís se entiende dentro del teléfono.</p>
+    </div>
+    <div class="campo"><label for="iUsuario">Usuario del Hub</label><select id="iUsuario"><option value="">Cargando…</option></select></div>
+    <div class="campo"><label for="iClave">Clave</label><input id="iClave" type="password" autocomplete="current-password" placeholder="La misma del Hub"></div>
+    <button class="btn" id="bEntrar">Entrar</button>
+    <div class="error" id="iError"></div>
+    <div class="aviso">Ves y cargás lo mismo que en el Hub, con los permisos de tu usuario.</div>
+  </section>
+
+  <!-- Asistente -->
+  <section id="vApp" class="escena hidden">
+    <header class="top">
+      <img src="img/x5-logo-blanco.png" alt="X5">
+      <div class="marca"><b>Hubbie</b><small>Hub Comercial</small></div>
+      <div class="sp"></div>
+      <span class="chipU" id="chipU"></span>
+      <button class="icon" id="bAjustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </header>
+
+    <div class="charla" id="charla">
+      <div class="vacio" id="vacio">
+        <h2 id="saludo">Hola</h2>
+        <p>Tocá el botón y hablame como le hablás a un compañero.<br>Por ejemplo: «hay un lead nuevo» o «¿qué tengo hoy?».</p>
+      </div>
+    </div>
+
+    <div class="mando">
+      <div class="parcial" id="parcial"></div>
+      <div class="estado" id="estado">Tocá y hablá</div>
+      <button class="mic" id="bMic" aria-label="Hablar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <div class="chips" id="chips">
+        <button class="chip">¿Qué tengo hoy?</button>
+        <button class="chip">Hay un lead nuevo</button>
+        <button class="chip">¿Qué leads tengo vencidos?</button>
+        <button class="chip">¿Cuál es la próxima entrevista?</button>
+        <button class="chip">Armemos un plan</button>
+        <button class="chip">Practiquemos objeciones</button>
+        <button class="chip">Ayuda</button>
+      </div>
+      <form class="escribir" id="fEscribir" autocomplete="off">
+        <input id="iTexto" placeholder="O escribilo acá…" enterkeyhint="send">
+        <button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg></button>
+      </form>
+      <div class="firma">Desarrollado por <b>The DOM Studio Web</b> · WhatsApp 261-3431216 · thedomstudioweb@gmail.com</div>
+    </div>
+  </section>
+</div>
+
+<!-- Ajustes -->
+<div class="velo" id="velo"></div>
+<div class="hoja" id="hoja">
+  <h2>Ajustes</h2>
+  <label class="opc"><div>«Hola Hubbie»<small>Con la app abierta, se despierta cuando decís «Hola Hubbie». Así no hace falta tocar el botón.</small></div><input type="checkbox" class="sw" id="aActiva"></label>
+  <div class="opc"><div>Reconocimiento<small>Vosk funciona sin internet y nada sale del teléfono. Google entiende mejor algunos nombres, pero usa el servicio de Google.</small></div>
+    <select id="aMotor"><option value="vosk">Sin internet</option><option value="google">Google</option></select></div>
+  <div class="opc"><div>Voz de Hubbie<small>Las voces instaladas en el teléfono.</small></div><select id="aVoz"><option value="">La del teléfono</option></select></div>
+  <div class="opc"><div>Velocidad al hablar</div><input type="range" id="aRate" min=".8" max="1.4" step=".05"></div>
+  <label class="opc"><div>Conversación seguida<small>Después de una pregunta de Hubbie, el micrófono se abre solo para que contestes.</small></div><input type="checkbox" class="sw" id="aSeguida"></label>
+  <div class="opc"><div>Cambios sin enviar<small id="aPend">Ninguno</small></div><button class="btn sec" id="aReenviar" style="height:40px;padding:0 12px;font-size:.72rem">Reintentar</button></div>
+  <div style="display:grid;gap:10px;margin-top:16px">
+    <button class="btn sec" id="aHub">Abrir el Hub</button>
+    <button class="btn sec" id="aSalir">Cerrar sesión</button>
+  </div>
+  <div class="firma" style="margin-top:14px">Hubbie 1.0 · Desarrollado por <b>The DOM Studio Web</b></div>
+</div>
+
+<script src="capacitor.js" onerror="this.remove()"></script>
+<script src="js/hablar.js"></script>
+<script src="js/intenciones.js"></script>
+<script src="js/armador.js"></script>
+<script src="js/objeciones-x5.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/voz.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

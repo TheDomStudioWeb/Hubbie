@@ -1,0 +1,19 @@
+{
+  "name": "hubbie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hubbie — asistente de voz sin IA para el Hub Comercial X5 (The DOM Studio Web)",
+  "scripts": {
+    "test": "node test/frases.test.js && node test/motor.test.js",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "^7.0.1",
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/core": "^8.5.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.5.3"
+  }
+}
