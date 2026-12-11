@@ -498,6 +498,24 @@
         if (r.varios) { pend = { tipo: 'elegir', opciones: r.varios, intent: 'borrar', texto }; return ok(`Tengo ${r.varios.length} con ese nombre: ${r.varios.map(decirOpcion).join('; ')}. ¿Cuál?`); }
         return accionSobre('borrar', r.unico, texto);
       }
+      case 'ver_cliente': {
+        let r = await resolverCliente(texto, /entrevista/.test(d.s) ? 'agenda' : 'leads');
+        if (/\blead\b/.test(d.s)) {
+          const db0 = await Hub().datos(), ref = I.referencia(texto);
+          const L = buscar(ref, misLeads(db0));
+          r = L.length ? { unico: L.length === 1 ? { tabla: 'leads', item: L[0] } : null, varios: L.length > 1 ? L.map(item => ({ tabla: 'leads', item })) : null } : { nadie: true, ref };
+        }
+        if (r.nadie) return ok(r.ref ? `No encontré a ${H.titulo(r.ref)} en tus leads ni en tus entrevistas.` : '¿A quién busco?');
+        const o = r.unico || r.varios[0], it = o.item;
+        ultimo = o;
+        const db = await Hub().datos();
+        if (o.tabla === 'leads') {
+          const e = entrevistaDeLead(db, it);
+          const est = { pendiente: 'pendiente', esperando_horario: 'esperando horario', entrevista_pactada: 'con entrevista pactada', en_seguimiento: 'en seguimiento', descartado: 'descartado' }[it.estado] || it.estado;
+          return ok(`${it.cliente}: ${it.interes || 'sin interés cargado'}, ${est}${e ? ', entrevista ' + fechaHora(diaDe(e.fecha), horaDe(e.hora)) : ', para llamar ' + fechaHora(diaDe(it.fecha_asignacion), horaDe(it.hora_limite))}. Teléfono ${H.telEnVoz(it.telefono)}.${r.varios ? ' Hay otros con el mismo nombre.' : ''}`, { tarjeta: { titulo: 'Lead', filas: [filaLead(it)] } });
+        }
+        return ok(`Entrevista con ${it.cliente}, ${fechaHora(diaDe(it.fecha), horaDe(it.hora))}, ${lugarEnVoz(it)}${it.vehiculo ? ', por ' + it.vehiculo : ''}.`, { tarjeta: { titulo: 'Entrevista', filas: [filaEnt(it)] } });
+      }
       case 'cargar_algo': pend = { tipo: 'que_cargar' }; return ok('¿Qué cargo: un lead o una entrevista?');
       case 'lead_nuevo': {
         const datos = I.lead(texto);
@@ -505,6 +523,17 @@
           const db = await Hub().datos();
           const p = Hub().supervisa() && db.personal.find(x => H.parecido(datos.asignar, x.nombre) >= .8);
           if (p) datos.asignado = p.nombre;
+        }
+        // ¿Ya está cargado? «Para mañana tengo un lead para llamar a Daniel Eduardo»
+        if (datos.cliente) {
+          const db = await Hub().datos();
+          const ya = buscar(datos.cliente, misLeads(db).filter(l => ABIERTOS.includes(l.estado)))[0];
+          if (ya && H.parecido(datos.cliente, ya.cliente) >= H.norm(datos.cliente).split(' ').length - .3 && (!datos.telefono || H.normTel(ya.telefono) === datos.telefono)) {
+            ultimo = { tabla: 'leads', item: ya };
+            if ((datos.fecha || datos.hora) && !datos.telefono) return accionSobre('reprogramar', ultimo, texto);
+            pend = { tipo: 'lead_existe', datos };
+            return ok(`${ya.cliente} ya está en tus leads${ya.interes ? ', con ' + ya.interes : ''}. ¿Es otro cliente y lo cargo igual?`);
+          }
         }
         pend = { tipo: 'lead', datos };
         return siguienteLead();
@@ -607,7 +636,7 @@
     const p = pend, s = d.s;
     // Un pedido claramente distinto corta la pregunta abierta
     const nuevo = !['si', 'no', 'desconocido', 'vacio'].includes(d.intent);
-    const fuerte = ['borrar', 'como', 'cargar_algo', 'lead_noatiende', 'descartar', 'reprogramar', 'ent_novino', 'ent_venta', 'lead_nuevo', 'ent_nueva', 'ent_desde_lead', 'vencidos', 'leads_hoy', 'ent_hoy', 'dia', 'meta', 'radar', 'armador', 'contratos', 'padrinos', 'entrada', 'salida', 'ayuda', 'objeciones', 'abrir_hub'];
+    const fuerte = ['ver_cliente', 'borrar', 'como', 'cargar_algo', 'lead_noatiende', 'descartar', 'reprogramar', 'ent_novino', 'ent_venta', 'lead_nuevo', 'ent_nueva', 'ent_desde_lead', 'vencidos', 'leads_hoy', 'ent_hoy', 'dia', 'meta', 'radar', 'armador', 'contratos', 'padrinos', 'entrada', 'salida', 'ayuda', 'objeciones', 'abrir_hub'];
 
     if (p.esperando === 'confirmar') {
       if (d.intent === 'si') { pend = null; return ejecutar(p); }
@@ -680,6 +709,12 @@
       if (/descart|no le interesa|compro/.test(s)) return accionSobre('descartar', p.obj, texto);
       if (/esperando|horario/.test(s)) return accionSobre('esperando', p.obj, texto);
       if (/entrevista|viene|pacte|pactamos/.test(s)) return empezarEntrevista(Object.assign(I.entrevista(texto), { cliente: p.obj.item.cliente }), true);
+      return null;
+    }
+    if (p.tipo === 'lead_existe') {
+      if (d.intent === 'si') { pend = { tipo: 'lead', datos: p.datos }; return siguienteLead(); }
+      pend = null;
+      if (d.intent === 'no') return ok('Listo, no lo cargo. Si querés, decime qué hago con ese lead: pasarlo a entrevista, reprogramarlo, o lo que necesites.');
       return null;
     }
     if (p.tipo === 'que_cargar') {

@@ -31,15 +31,22 @@
       return (r && r.texto) || '';
     }
     if (GSR && cfg.motor === 'google') {
-      // Con resultados parciales el plugin devuelve enseguida; así espera a que el vendedor termine de hablar
       try { const pm = await GSR.checkPermissions(); if (!pm || pm.speechRecognition !== 'granted') await GSR.requestPermissions(); } catch (e) {}
-      try {
-        const r = await GSR.start({ language: 'es-AR', maxResults: 1, partialResults: false, popup: false });
-        return (r && r.matches && r.matches[0]) || '';
-      } catch (e) {
-        if (/no match|7|No speech|6/i.test(String(e && (e.message || e)))) return '';
-        throw e;
+      // El reconocedor de Google queda ocupado un instante después de cada uso: se libera y se espera antes de volver a abrirlo
+      try { await GSR.stop(); } catch (e) {}
+      await new Promise(r => setTimeout(r, 450));
+      for (let intento = 0; intento < 2; intento++) {
+        try {
+          const r = await GSR.start({ language: 'es-AR', maxResults: 1, partialResults: false, popup: false });
+          return (r && r.matches && r.matches[0]) || '';
+        } catch (e) {
+          const m = String((e && (e.message || e.code)) || e);
+          if (/busy|ocupado|\b8\b|client|\b5\b/i.test(m) && intento === 0) { try { await GSR.stop(); } catch (x) {} await new Promise(r => setTimeout(r, 700)); continue; }
+          if (/permis|denied|\b9\b/i.test(m)) throw new Error('permiso');
+          return ''; // silencio, sin coincidencias o se cortó: se cierra sin error
+        }
       }
+      return '';
     }
     // Navegador (pruebas en la computadora)
     const SR = root.SpeechRecognition || root.webkitSpeechRecognition;

@@ -87,7 +87,11 @@
       if (texto == null) {
         estado('escucha'); $('parcial').textContent = '';
         try { texto = await Voz.escuchar(seguida ? 7000 : 12000); }
-        catch (e) { estado('quieto'); $('parcial').textContent = ''; ocupado = false; return aviso(/permiso/i.test(e.message) ? 'Necesito permiso para usar el micrófono.' : 'No pude usar el micrófono.'); }
+        catch (e) {
+          estado('quieto'); $('parcial').textContent = ''; ocupado = false;
+          if (seguida) return; // en la conversación seguida, un error del micrófono solo la cierra
+          return aviso(/permiso/i.test(e.message) ? 'Necesito permiso para usar el micrófono.' : 'No pude usar el micrófono. Probá de nuevo.');
+        }
       }
       $('parcial').textContent = '';
       if (!texto || !texto.trim()) { estado('quieto'); ocupado = false; return; }

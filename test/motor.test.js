@@ -16,7 +16,7 @@ const guardados = [];
 globalThis.Hub = {
   usuario: () => ({ nombre: 'Daniel', rol: 'Asesor' }), supervisa: () => false, soloLectura: () => false,
   datos: async () => db,
-  guardar: async (a, t, d) => { guardados.push([a, t, d]); const L = t === 'leads' ? db.leads : db.agenda; const i = L.findIndex(x => x.id === d.id); if (a === 'add') L.push(d); else Object.assign(L[i], d); return { ok: true }; },
+  guardar: async (a, t, d) => { guardados.push([a, t, d]); const L = t === 'leads' ? db.leads : db.agenda; const i = L.findIndex(x => x.id === d.id); if (a === 'add') L.push(d); else if (a === 'delete') { if (i > -1) L.splice(i, 1); } else Object.assign(L[i], d); return { ok: true }; },
   reglasArmador: async () => null, stock: async () => ({ autos: [{ marca: 'Volkswagen', modelo: 'Gol Trend', version: 'Pack I', anio: 2018, precio: 9000000, km: 85000 }, { marca: 'Volkswagen', modelo: 'Gol Trend', version: 'Highline', anio: 2018, precio: 10500000, km: 60000 }] }),
   baseSimulador: async () => null,
   guia: async () => ({ mes: '2026-12', marcas: { CHEVROLET: { CORSA: [['CLASSIC 1.4 LS', { '2012': 9500000, '2011': 9000000 }], ['CLASSIC 1.4 LT', { '2012': 10200000 }]] } } }),
@@ -46,4 +46,8 @@ const charla = async (titulo, frases) => {
 (async () => {
   await new Promise(r => setTimeout(r, 300));
   await charla('Prueba real 2', ['hay un lid nuevo', 'daniel eduardo', 'dos seis uno tres cuarenta y tres uno dos uno seis', 'un auto cero kilómetro', 'de mis redes', 'mañana a las quince', 'sí', 'perfecto pásalo entrevista por favor', 'en la agencia', 'mañana a las once', 'sí', 'ahora quiero que borres la entrevista de daniel eduardo', 'sí', 'cómo puedo pasar un lid a una entrevista']);
+})();
+(async () => {
+  await new Promise(r => setTimeout(r, 900));
+  await charla('Prueba real 3', ['hay un lead nuevo daniel eduardo 2613431216 quiere un cronos de mis redes', 'hoy', 'sí', 'Busca el lead de Daniel Eduardo', 'para mañana tengo un lead para llamar a Daniel Eduardo', 'sí', 'hay un lead nuevo daniel eduardo', 'no', 'pasa el link de Daniel Eduardo a entrevista', 'cancelá']);
 })();

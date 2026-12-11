@@ -36,6 +36,7 @@
   const R = [
     ['como', /^(como|de que manera|que tengo que decir para|que (te )?digo para) (puedo|hago|se|hacemos|tengo que|le hago|cargo|paso|agendo|busco|armo)\b/],
     ['borrar', /\b(borra(r|lo|la|me|le)?|borres|elimina(r|lo|la|me)?|elimines|sacame|quitame)\b/],
+    ['ver_cliente', /\b(busca(me|r)?|encontra(me)?|mostra(me)?|decime|dame|abri(me)?|ver|que (datos|info) (hay|tenes|tengo))\b.*\b(lead|cliente|clienta|contacto|prospecto|datos|ficha|telefono|numero)\b(?!.*\b(radar|guia|agencia|agencias)\b)|\b(datos|ficha|telefono|numero|info) de [a-z]+/],
     ['cancelar', /^(cancela(lo)?|deja(lo)?( nomas)?|nada|olvidalo|olvidate|no importa|para|basta|chau|salir|anula(lo)?)$/],
     ['ayuda', /\b(que (podes|sabes|puedo) (hacer|decir|pedir)|ayuda|ayudame|comandos|que (te )?puedo pedir|como (se usa|funciona|te hablo))\b/],
     ['repetir', /^(repeti(lo|me)?|como|que dijiste|otra vez|no (te )?escuche|perdon)$/],
@@ -109,6 +110,7 @@
     'origen vino viene desde marketplace meta facebook instagram web pagina referido referida recomendado recomendada redes publicidad anuncio ' +
     'bueno este eh che dale ok hola hubbie hubby jabi javi habi japi ' +
     'si no ya tambien otro otra mas ' +
+    'llamar llamarlo llamarla llamo llama ver buscar busca buscame datos info informacion mostrame ' +
     'borra borres borrar borralo borrala elimina elimines eliminar eliminalo eliminala sacame quitame pasalo pasala pasa pasar ' +
     'necesito quiero quisiera cargar anotar agregar registrar sumar guardar dato datos voy vamos hay podes podemos favor porfa ahora rapido algo').split(' '));
 
