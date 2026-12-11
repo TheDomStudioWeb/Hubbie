@@ -73,6 +73,12 @@ Para los asesores, jefes de ventas y gerencia de X5 que usan el Hub en un teléf
 - Busca por **precio X5** (el que ve el cliente), del más económico al más caro, y muestra hasta 25 en la lista.
 - Se puede sumar el modelo («Onix entre 12 y 15 millones») o pedir «camionetas hasta 30 millones» (pick-ups, SUV y utilitarios).
 
+## Pasar una entrevista a realizada
+
+- «Pasá la entrevista de Leyla Mansilla a realizada», «pasala a realizada» (sobre la última entrevista que se nombró).
+- «Pasá una entrevista de Mauro a realizada» (supervisión): Hubbie lista las de Mauro sin cerrar y pregunta cuál («la de Leyla», «la primera»).
+- Después pregunta cómo quedó: venta, seguimiento o descartado, y acepta una observación en la misma frase («seguimiento, vuelve el lunes con el marido»). Si todavía no hay resultado («todavía no sé», «nada»), queda realizada sin resultado.
+
 ## Asistencia de otra persona (solo Gerente Comercial)
 
 - «Marcá la salida de Melisa Alanís a las 13:30» → busca su ingreso abierto y lo cierra a esa hora (sin hora, a la hora actual). Pide confirmación y queda anotado en el turno que lo marcó la gerencia.
