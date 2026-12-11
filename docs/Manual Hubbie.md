@@ -67,6 +67,30 @@ Para los asesores, jefes de ventas y gerencia de X5 que usan el Hub en un teléf
 - «Practiquemos objeciones»: Hubbie hace de cliente, el vendedor responde y Hubbie le da una respuesta que funciona y lo que no conviene decir.
 - «¿Cómo respondo "lo tengo que hablar con mi señora"?»
 
+## «¿Cómo te fue?» después de llamar y de entrevistar
+
+Hubbie pregunta solo por el resultado, para que el vendedor no tenga que acordarse de cargarlo.
+
+- **Después de una llamada:** cuando el vendedor toca «Llamar» en un lead (en el Hub o en Hubbie) y vuelve a la app, Hubbie se abre y pregunta «¿Cómo te fue con Juan?». Si no detecta la vuelta, pregunta igual a los 15 minutos. Si el vendedor ya cargó el resultado a mano en la tarjeta del lead, no pregunta.
+- **Después de una entrevista:** 1 hora después de la hora pactada, si la entrevista sigue «Pendiente», aparece un globo junto a la llavecita: «¿Cómo te fue con Laura?». Al tocarlo, Hubbie pregunta. Cada entrevista se pregunta una sola vez.
+
+Respuestas que entiende:
+
+| Después de… | Se dice | Qué hace |
+|---|---|---|
+| Llamada | «No atiende» / «No atiende, lo llamo el viernes a las 11» | Anota que no atendió y, si hay día u hora, lo reprograma |
+| Llamada | «Pactamos entrevista el jueves a las 5» / «Viene mañana a las 10» | Agenda la entrevista desde el lead (pregunta el lugar si falta) |
+| Llamada | «Lo va a pensar» / «Me pasa el horario» / «No le interesa» | Seguimiento / esperando horario / descartado |
+| Llamada al cliente de una entrevista | «Sí» (sigue en pie) / «La pasamos para el lunes a las 10» / «No viene» | La deja como está / la reprograma / la cancela |
+| Entrevista | «Hubo venta» / «Cerró, firmó» | Abre la agenda del Hub para cargar contrato y plan |
+| Entrevista | «Lo tiene que hablar con la señora» / «No le interesó» / «No vino» | Seguimiento / descartado / cancelada |
+
+Siempre pide confirmación antes de guardar. Si el vendedor pide otra cosa («¿qué tengo hoy?»), Hubbie la atiende y deja la pregunta.
+
+## Frases que no entendió
+
+Cada vez que Hubbie responde «No te entendí», la frase queda en la hoja **Hubbie** de la planilla del Hub, con el vendedor, la fecha y si fue en la app o en el Hub. Sirve para sumar nuevas formas de decir las cosas. No se guarda nada más de la conversación.
+
 ## Cómo entiende los números y las fechas
 - Teléfonos de a uno o de a grupos: «dos seis uno…» o «doscientos sesenta y uno, quinientos cincuenta y cinco…». Si se dicen 7 cifras, suma el 261.
 - Montos: «cuatro palos», «400 lucas», «un palo y medio», «medio palo».

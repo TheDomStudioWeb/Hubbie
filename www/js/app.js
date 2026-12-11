@@ -64,7 +64,7 @@
     d.innerHTML = `<h3><span>${esc(t.titulo)}</span><span>${t.filas.length}</span></h3>` + t.filas.slice(0, 20).map(f => {
       const tel = f.tel ? String(f.tel).replace(/\D/g, '') : '';
       return `<div class="fila ${f.marca || ''}"><div class="tx"><div class="t">${esc(f.t)}</div><div class="s">${esc(f.s || '')}</div></div>`
-        + (tel ? `<a href="tel:${tel}" aria-label="Llamar">${ICO.tel}</a><a href="https://wa.me/549${tel}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICO.wa}</a>` : '')
+        + (tel ? `<a href="tel:${tel}"${f.ref ? ` data-tabla="${esc(f.ref.tabla)}" data-id="${esc(f.ref.id)}" data-cliente="${esc(f.t)}"` : ''} aria-label="Llamar">${ICO.tel}</a><a href="https://wa.me/549${tel}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICO.wa}</a>` : '')
         + (f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="Ver">${ICO.ir}</a>` : '') + '</div>';
     }).join('');
     charla.appendChild(d);
@@ -119,12 +119,14 @@
       ocupado = false;
       // Si Hubbie hizo una pregunta, el micrófono se abre solo para la respuesta
       // Conversación seguida: después de responder vuelve a escuchar; si nadie habla, se cierra sola
+      if (/^No te entendí/.test(r.decir)) Hub.anotarFrase(texto);
       noEntendi = /^No te entendí/.test(r.decir) ? noEntendi + 1 : 0;
       if (cfg.seguida && !textoEscrito && !r.accion && !r.fin && noEntendi < 3) setTimeout(() => turno(null, true), 300);
     } catch (e) { console.error(e); estado('quieto'); ocupado = false; }
   }
   function aviso(t) { burbuja(t, 'hb'); Voz.decir(t); }
   function accion(a) {
+    if (a.llamada) HubbieDespues.llamada(a.llamada.tabla, a.llamada.item);
     if (a.tipo === 'url') { try { window.open(a.url, '_system'); } catch (e) { location.href = a.url; } }
     if (a.tipo === 'hub') Hub.abrirHub(a.ruta);
     if (a.tipo === 'salir') Hub.salir();
@@ -168,6 +170,35 @@
   $('aReenviar').onclick = async () => { const r = await Hub.enviarCola().catch(() => ({ pendiente: true })); const n = Hub.pendientes(); $('aPend').textContent = n ? `${n} todavía sin enviar` : 'Todo enviado ✓'; void r; };
   $('aHub').onclick = () => Hub.abrirHub('');
   $('aSalir').onclick = () => { abrir(false); Motor.cancelar(); Voz.activacion(false).catch(() => {}); Hub.salir(); };
+
+  /* ── «¿Cómo te fue?» después de una llamada o de una entrevista ── */
+  // Las llamadas tocadas en las tarjetas también cuentan (si la fila es de un cliente)
+  charla.addEventListener('click', (e) => { const a = e.target.closest('a[href^="tel:"]'); if (a && a.dataset.tabla) HubbieDespues.llamada(a.dataset.tabla, { id: a.dataset.id, cliente: a.dataset.cliente }); });
+  let revisando = false;
+  async function revisar(motivo) {
+    if (revisando || ocupado || !Hub.usuario() || document.body.classList.contains('abierta')) return;
+    revisando = true;
+    try {
+      // Primero con lo que ya está en el teléfono (si es de hace menos de 10 minutos); solo si hay algo para preguntar, se trae lo último del Hub
+      const yo = Hub.usuario().nombre, antes = Hub.cache();
+      if (antes && Date.now() - (antes._t || 0) < 10 * 60000 && !HubbieDespues.pendiente(antes, yo, motivo)) return;
+      const db = await Hub.datos(true);
+      const p = HubbieDespues.pendiente(db, yo, motivo);
+      if (!p || ocupado) return;
+      HubbieDespues.preguntado(p);
+      const r = Motor.despues(p.obj, p.tipo);
+      ocupado = true;
+      burbuja(r.decir, 'hb'); estado('habla');
+      if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+      await Voz.decir(r.decir);
+      estado('quieto'); ocupado = false;
+      setTimeout(() => turno(null, true), 300);
+    } catch (e) { console.error(e); } finally { revisando = false; }
+  }
+  window.__x5vuelve = () => setTimeout(() => revisar('vuelve'), 700);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') window.__x5vuelve(); });
+  setInterval(() => { if (document.visibilityState === 'visible') revisar('tiempo'); }, 60000);
+  setTimeout(() => revisar('tiempo'), 5000);
 
   mostrar();
 })();
