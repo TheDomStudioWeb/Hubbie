@@ -56,8 +56,10 @@ jobs:
 
       - name: ¿El modelo conoce las palabras de activación?
         run: |
+          W=$(find android/app/src/main/assets/vosk-es -name 'words.txt' | head -1)
+          if [ -z "$W" ]; then echo "El modelo no trae lista de palabras: no se puede revisar"; ls -R android/app/src/main/assets/vosk-es | head -40; exit 0; fi
           for w in hola javi jabi habi; do
-            if grep -qw "$w" android/app/src/main/assets/vosk-es/graph/words.txt 2>/dev/null; then echo "✓ $w"; else echo "✗ $w (no está en el diccionario)"; fi
+            if grep -qw "$w" "$W"; then echo "✓ $w"; else echo "✗ $w (no está en el diccionario)"; fi
           done
 
       - name: Compilar
