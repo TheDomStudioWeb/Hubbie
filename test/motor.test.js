@@ -43,3 +43,7 @@ const charla = async (titulo, frases) => {
   await charla('Cancelar', ['hay un lead nuevo', 'cancelá']);
   console.log('\nGuardados en el Hub:'); guardados.forEach(g => console.log('  ', g[0], g[1], JSON.stringify(g[2]).slice(0, 220)));
 })();
+(async () => {
+  await new Promise(r => setTimeout(r, 300));
+  await charla('Prueba real 2', ['hay un lid nuevo', 'daniel eduardo', 'dos seis uno tres cuarenta y tres uno dos uno seis', 'un auto cero kilómetro', 'de mis redes', 'mañana a las quince', 'sí', 'perfecto pásalo entrevista por favor', 'en la agencia', 'mañana a las once', 'sí', 'ahora quiero que borres la entrevista de daniel eduardo', 'sí', 'cómo puedo pasar un lid a una entrevista']);
+})();

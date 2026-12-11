@@ -84,3 +84,11 @@ let mal3 = 0;
 for (const [t, e] of oido) { const r = I.detectar(t).intent; if (r !== e) { mal3++; console.log('✗', JSON.stringify(t), '→', r, '(esperaba', e + ')'); } }
 console.log(`oído: ${oido.length - mal3}/${oido.length}`);
 if (mal3) process.exitCode = 1;
+// Prueba real del 10/12 (2)
+const oido2 = [['necesito cargar un lío', 'lead_nuevo'], ['queremos lid', 'lead_nuevo'], ['qué haremos un lid', 'lead_nuevo'], ['perfecto pásalo entrevista por favor', 'ent_desde_lead'],
+  ['pasa a daniel eduardo a una entrevista', 'ent_desde_lead'], ['cómo puedo pasar un lid a una entrevista', 'como'], ['ahora quiero que borres el lid de daniel eduardo', 'borrar'],
+  ['hay liz nuevo se llama belén martín su teléfono las dos seis uno cuatro ocho ocho tres dos cinco tres viene de mis redes le interesa un auto usado dos mil doce la tengo que llamar mañana a las cinco de la tarde', 'lead_nuevo']];
+let mal4 = 0;
+for (const [t, e] of oido2) { const r = I.detectar(t).intent; if (r !== e) { mal4++; console.log('✗', JSON.stringify(t), '→', r, '(esperaba', e + ')'); } }
+console.log(`oído 2: ${oido2.length - mal4}/${oido2.length}`);
+if (mal4) process.exitCode = 1;

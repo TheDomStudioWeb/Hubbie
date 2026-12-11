@@ -12,13 +12,14 @@
   function limpiar(t) {
     let s = ' ' + N(t) + ' ';
     s = s.replace(/^\s*(ok |oye |hey |ey |hola )?(hubbie|hubby|hobby|hobbie|hobi|jobi|obi|jabi|javi|habi|japi|hubi|jaby|abi)\b[ ,]*/, ' ');
-    s = s.replace(/^\s*(bueno|che|mira|escucha|eh|este|a ver|dale)\s+(?=\S)/, ' ');
+    s = s.replace(/^\s*((bueno|che|mira|escucha|eh|este|a ver|dale|perfecto|genial|joya|ahora|y ahora|bien|ok|okey|listo)[ ,]+)+(?=\S)/, ' ');
     return corregir(s.replace(/\s+/g, ' ').trim());
   }
   /** Lo que el reconocedor suele escribir mal: «lid», «liz», «link», «list» son «lead». */
   const OIDO_MAL = [
-    [/\b(lid|liz|lis|list|link|links|lit|leed|lif|lead s|li|lee)\b(?=\s+(nuevo|nueva|de|para|que|a|y|$)|$)/g, 'lead'],
-    [/\b(un|el|otro|este|nuevo|cargar|cargame|carga|anota|anotame|agrega|agregame|tengo|hay|mis|los)\s+(lid|liz|lis|list|link|lit|leed|lif|lee)\b/g, '$1 lead'],
+    [/\b(lid|liz|lis|lio|list|link|links|lit|leed|lif|lead s|li|lee)\b(?=\s+(nuevo|nueva|de|para|que|a|y|$)|$)/g, 'lead'],
+    [/\b(un|el|otro|este|nuevo|cargar|cargame|carga|anota|anotame|agrega|agregame|tengo|hay|mis|los)\s+(lid|liz|lis|lio|list|link|lit|leed|lif|lee)\b/g, '$1 lead'],
+    [/\b(lid|liz|lio|link)\b(?=\s+(de|a)\s+[a-z])/g, 'lead'],
     [/\b(lids|lists|links|lies|lis)\b/g, 'leads'],
     [/\bcargando\b/g, 'cargame'],
     [/\b(entre vista|entrevistas?s)\b/g, 'entrevista'],
@@ -33,6 +34,8 @@
 
   /* ── Reglas de intención (el orden importa: de lo más específico a lo general) ── */
   const R = [
+    ['como', /^(como|de que manera|que tengo que decir para|que (te )?digo para) (puedo|hago|se|hacemos|tengo que|le hago|cargo|paso|agendo|busco|armo)\b/],
+    ['borrar', /\b(borra(r|lo|la|me|le)?|borres|elimina(r|lo|la|me)?|elimines|sacame|quitame)\b/],
     ['cancelar', /^(cancela(lo)?|deja(lo)?( nomas)?|nada|olvidalo|olvidate|no importa|para|basta|chau|salir|anula(lo)?)$/],
     ['ayuda', /\b(que (podes|sabes|puedo) (hacer|decir|pedir)|ayuda|ayudame|comandos|que (te )?puedo pedir|como (se usa|funciona|te hablo))\b/],
     ['repetir', /^(repeti(lo|me)?|como|que dijiste|otra vez|no (te )?escuche|perdon)$/],
@@ -45,7 +48,7 @@
     // Preguntas por la agenda: «¿qué entrevistas tengo mañana?», «¿cuántas citas hay el viernes?»
     ['ent_hoy', /^(?!.*\b(nueva|nuevo|una entrevista|pacte|pactamos|agenda(me)?|carga(me)?|anota(me)?|converti)\b)(que|cual|cuales|cuantas|cuantos|hay|tengo|tenes|a quien|a quienes|con quien|con quienes|mostrame|decime|leeme|dime)\b.*\b(entrevista|entrevistas|citas|visitas|reuniones)\b(?!.*\b(con|para) [a-z]+ [a-z]+\b.*\b(a las|a la)\b)/],
     ['dia', /^(?!.*\b(lead|leads|vencid[oa]s?|llamar|llamo)\b)(que|a quien|a quienes|como)\b.*\b(tengo|hay|viene)\b.*\b(hoy|manana|pasado manana|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b\s*$/],
-    ['ent_desde_lead', /\b(converti|convertir|pasa(lo|la|r)? a entrevista|hace(le)? (una )?entrevista|el lead (de|a) .* (en|a) (una )?entrevista)\b/],
+    ['ent_desde_lead', /\b(converti|convertir|convertilo|convertila|pasa(lo|la|r|le|me)? (a )?(una )?entrevista|pasa(lo|la|r)? (a |al )?[a-z]+( [a-z]+)? a (una )?entrevista|(hacele|armale|agendale|ponele|dale) (una )?entrevista|hace(le)? (una )?entrevista|el lead (de|a) .* (en|a) (una )?entrevista)\b/],
     ['ent_donde', /\b(donde es (la entrevista|lo de)|como llego|la direccion de|llevame (a|con)|navega(r)? (a|hasta)|mapa (de|para))\b/],
     ['seguimiento', /\b(seguimiento|lo (esta )?pensando|la (esta )?pensando|lo piensa|lo va a pensar|quedo en pensar)\b/],
     ['descartar', /\b(descarta(lo|la|r)?|ya compro|compro en otro lado|no le interesa|no quiere (saber )?nada|perdido|fuera|baja(lo)?|no califica)\b/],
@@ -77,6 +80,7 @@
     ['salida', /\b(me voy|me retiro|marca(r|me)? (la )?salida|marca(r|me)? (el )?egreso|termine (el dia|por hoy)|me fui)\b/],
     ['objeciones', /\b(practi(c|qu)(a|ar|emos|o)|entrena(me|r|miento)?|sparring|objecion|objeciones|dame (una|otra)( dificil| facil)?|como (le )?respondo|que le digo (si|cuando)|que contesto)\b/],
 
+    ['lead_nuevo', /\b(un|nuevo|otro|cargar|cargamos|carguemos|anotemos|queremos|haremos|hagamos|agreguemos) lead\b|\blead nuevo\b/],
     ['cargar_algo', /\b(cargar|anotar|agregar|registrar|cargame|anotame|guardar) (algo|un dato|datos|una cosa|algun dato)\b|\b(quiero|necesito) que (haya|halla|aya) (algo|algun dato|un dato)\b/],
     // Acciones sobre el último cliente nombrado
     ['llamar', /^(llama(lo|la|le)?|llamar(lo|la)?|llama a|llamale a|marca(le)? a|discar?)\b/],
@@ -105,6 +109,7 @@
     'origen vino viene desde marketplace meta facebook instagram web pagina referido referida recomendado recomendada redes publicidad anuncio ' +
     'bueno este eh che dale ok hola hubbie hubby jabi javi habi japi ' +
     'si no ya tambien otro otra mas ' +
+    'borra borres borrar borralo borrala elimina elimines eliminar eliminalo eliminala sacame quitame pasalo pasala pasa pasar ' +
     'necesito quiero quisiera cargar anotar agregar registrar sumar guardar dato datos voy vamos hay podes podemos favor porfa ahora rapido algo').split(' '));
 
   /** Marcadores después de los cuales viene el interés (vehículo). */
@@ -136,7 +141,7 @@
     const m = s.match(new RegExp(RE_INTERES.source + '\\s+(.*)$'));
     if (!m) return null;
     let t = m[m.length - 1];
-    t = t.split(/\b(el telefono|su telefono|telefono|tel|celu|celular|numero|lo llamo|la llamo|llamalo|llamala|vino de|viene de|llego de|de marketplace|de meta|por meta|de la web|referid[oa]|origen|a las|a la manana|a la tarde|manana|hoy|pasado|el (lunes|martes|miercoles|jueves|viernes|sabado|domingo)|en la agencia|a domicilio|virtual|y lo|y la|asignalo|asignala|para (valeria|nicholle|mauro|daniel))\b/)[0];
+    t = t.split(/\b((lo|la|le) tengo que llamar|tengo que llamar(lo|la)?|hay que llamar(lo|la)?|llamar(lo|la)|la llamo|lo llamo|el telefono|su telefono|telefono|tel|celu|celular|numero|lo llamo|la llamo|llamalo|llamala|vino de|viene de|llego de|de marketplace|de meta|por meta|de la web|referid[oa]|origen|a las|a la manana|a la tarde|manana|hoy|pasado|el (lunes|martes|miercoles|jueves|viernes|sabado|domingo)|en la agencia|a domicilio|virtual|y lo|y la|asignalo|asignala|para (valeria|nicholle|mauro|daniel))\b/)[0];
     t = t.replace(/^(un|una|el|la|algo|como)\s+/, '').replace(/\s+(y|con|de|que|por)$/, '').trim();
     return t ? vehiculoBonito(t) : null;
   }
@@ -145,7 +150,7 @@
     const f = H.fichas(t);
     const partes = f.map(x => x.tipo === 'num' ? String(Math.round(x.valor)) : x.p);
     const marcas = /^(fiat|ford|chevrolet|chevy|renault|peugeot|citroen|toyota|volkswagen|vw|nissan|jeep|ram|honda|hyundai|kia|suzuki|mitsubishi|motomel|zanella|gilera|corven|yamaha|bajaj|kawasaki|keller|mondial|cronos|argo|mobi|toro|strada|fiorino|gol|polo|virtus|amarok|vento|saveiro|onix|tracker|cruze|s10|ka|ranger|ecosport|focus|territory|maverick|kwid|sandero|logan|duster|stepway|kangoo|alaskan|208|2008|3008|partner|c3|c4|berlingo|corolla|etios|yaris|hilux|sw4|hiace|versa|kicks|frontier|march|sentra|tiida|renegade|compass|wave|biz|tornado|blitz|smash|ybr|fz|rouser|pulsar)$/;
-    return partes.map(p => marcas.test(p) || p.length > 3 ? p[0].toUpperCase() + p.slice(1) : p).join(' ').replace(/\b0 ?km\b/i, '0 km');
+    return partes.map(p => marcas.test(p) || p.length > 3 ? p[0].toUpperCase() + p.slice(1) : p).join(' ').replace(/\b0 ?(km|kilometros?)\b/i, '0 km').replace(/\bCero (Km|Kilometros?)\b/i, '0 km');
   }
 
   /** Nombre del cliente: lo que queda al sacar todo lo demás. */

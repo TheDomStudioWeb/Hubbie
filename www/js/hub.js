@@ -78,6 +78,7 @@
     const i = L.findIndex(x => String(x.id) === String(op.data.id));
     if (op.action === 'add' && i < 0) L.push(Object.assign({}, op.data));
     if (op.action === 'update' && i > -1) Object.assign(L[i], op.data);
+    if (op.action === 'delete' && i > -1) L.splice(i, 1);
   }
 
   /** Guarda en el Hub (alta o cambio). Si no hay señal, queda en cola. */

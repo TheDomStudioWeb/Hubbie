@@ -31,14 +31,15 @@
       return (r && r.texto) || '';
     }
     if (GSR && cfg.motor === 'google') {
-      try { await GSR.requestPermissions(); } catch (e) {}
-      let ultimo = '';
-      const h = await GSR.addListener('partialResults', (d) => { ultimo = (d.matches && d.matches[0]) || ultimo; alParcial(ultimo); });
+      // Con resultados parciales el plugin devuelve enseguida; así espera a que el vendedor termine de hablar
+      try { const pm = await GSR.checkPermissions(); if (!pm || pm.speechRecognition !== 'granted') await GSR.requestPermissions(); } catch (e) {}
       try {
-        const r = await GSR.start({ language: 'es-AR', maxResults: 1, partialResults: true, popup: false, prompt: '' });
-        return (r && r.matches && r.matches[0]) || ultimo;
-      } catch (e) { return ultimo; }
-      finally { try { h.remove(); } catch (e) {} }
+        const r = await GSR.start({ language: 'es-AR', maxResults: 1, partialResults: false, popup: false });
+        return (r && r.matches && r.matches[0]) || '';
+      } catch (e) {
+        if (/no match|7|No speech|6/i.test(String(e && (e.message || e)))) return '';
+        throw e;
+      }
     }
     // Navegador (pruebas en la computadora)
     const SR = root.SpeechRecognition || root.webkitSpeechRecognition;

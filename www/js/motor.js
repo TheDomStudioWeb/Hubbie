@@ -104,7 +104,7 @@
   /* ── Entrevista ───────────────────────────────────────────────── */
   const PREG_ENT = {
     cliente: () => '¿Con quién es la entrevista?',
-    fecha: () => '¿Qué día?',
+    fecha: (d) => `¿Qué día es la entrevista con ${primerNombre(d.cliente)}?`,
     hora: () => '¿A qué hora?',
     lugar: () => '¿Dónde? En la agencia, a domicilio o virtual.',
     vehiculo: (d) => `¿Qué vehículo le interesa a ${primerNombre(d.cliente)}?`,
@@ -191,6 +191,11 @@
     const it = obj.item, n = primerNombre(it.cliente);
     const db = await Hub().datos();
     ultimo = obj;
+    if (tipo === 'borrar') {
+      const que = obj.tabla === 'leads' ? `el lead de ${it.cliente}` : `la entrevista con ${it.cliente} ${fechaHora(diaDe(it.fecha), horaDe(it.hora))}`;
+      if (obj.tabla === 'leads' && entrevistaDeLead(db, it)) return ok(`${n} tiene una entrevista pactada. Borrá primero la entrevista, o cancelala.`);
+      return confirmar({ tipo: 'borrar', obj }, `Borro ${que}. Queda una copia en Eliminados del Hub. ¿Confirmo?`);
+    }
     if (obj.tabla === 'leads') {
       if (entrevistaDeLead(db, it) && ['lead_noatiende', 'seguimiento', 'descartar', 'esperando', 'reprogramar'].includes(tipo)) {
         const e = entrevistaDeLead(db, it);
@@ -449,6 +454,16 @@
   /* ── Ayuda ──────────────────────────────────────────────────────── */
   const AYUDA = 'Podés decirme, por ejemplo: hay un lead nuevo, Juan Pérez, con el teléfono, y qué quiere. O: Juan no atendió. Pasalo a seguimiento. Juan viene mañana a las 10. ¿Qué tengo hoy? ¿Qué leads tengo vencidos? Buscá un Gol Trend 2018 en el radar. ¿Cuánto da la guía por un Corsa 2012? Armemos un plan con 400 mil por mes. O practiquemos objeciones.';
 
+  function comoSeHace(s) {
+    if (/entrevista/.test(s) && /lead|pas|convert/.test(s)) return 'Decime por ejemplo: pasá a Juan Pérez a entrevista, el viernes a las 18, en la agencia. Si recién cargaste el lead, alcanza con: pasalo a entrevista.';
+    if (/entrevista/.test(s)) return 'Decime por ejemplo: hay una entrevista nueva con Laura Díaz, el sábado a las 10, a domicilio. Lo que falte te lo pregunto.';
+    if (/lead|cliente|cargo|cargar/.test(s)) return 'Decime: hay un lead nuevo, y después el nombre, el teléfono y qué quiere. Podés decirlo todo junto o de a partes; lo que falte te lo pregunto.';
+    if (/borr|elimin/.test(s)) return 'Decime: borrá el lead de Juan Pérez. Antes de borrar te pido que confirmes.';
+    if (/plan|armador/.test(s)) return 'Decime: armemos un plan, tiene 4 millones y puede pagar 400 mil por mes.';
+    if (/radar|guia|auto|precio/.test(s)) return 'Decime: buscá un Gol Trend 2018 en el radar, o cuánto da la guía por un Corsa 2012.';
+    return AYUDA;
+  }
+
   /* ── Entrada principal ──────────────────────────────────────────── */
   async function procesar(texto) {
     const r = await procesar_(texto).catch(e => {
@@ -476,6 +491,13 @@
     switch (d.intent) {
       case 'si': case 'no': return ok('¿Qué necesitás?');
       case 'ayuda': return ok(AYUDA);
+      case 'como': return ok(comoSeHace(d.s));
+      case 'borrar': {
+        const r = await resolverCliente(texto, /entrevista/.test(d.s) ? 'agenda' : 'leads');
+        if (r.nadie) return ok(r.ref ? `No encontré a ${H.titulo(r.ref)} en tus leads ni en tus entrevistas.` : '¿Qué borro? Decime el nombre del cliente.');
+        if (r.varios) { pend = { tipo: 'elegir', opciones: r.varios, intent: 'borrar', texto }; return ok(`Tengo ${r.varios.length} con ese nombre: ${r.varios.map(decirOpcion).join('; ')}. ¿Cuál?`); }
+        return accionSobre('borrar', r.unico, texto);
+      }
       case 'cargar_algo': pend = { tipo: 'que_cargar' }; return ok('¿Qué cargo: un lead o una entrevista?');
       case 'lead_nuevo': {
         const datos = I.lead(texto);
@@ -546,6 +568,7 @@
   }
   async function empezarEntrevista(datos, desdeLead) {
     const db = await Hub().datos();
+    if (!datos.cliente && desdeLead && ultimo && ultimo.tabla === 'leads') datos.cliente = ultimo.item.cliente;
     if (datos.cliente) {
       const L = buscar(datos.cliente, misLeads(db).filter(l => ABIERTOS.includes(l.estado)));
       if (L.length === 1) {
@@ -584,7 +607,7 @@
     const p = pend, s = d.s;
     // Un pedido claramente distinto corta la pregunta abierta
     const nuevo = !['si', 'no', 'desconocido', 'vacio'].includes(d.intent);
-    const fuerte = ['lead_nuevo', 'ent_nueva', 'ent_desde_lead', 'vencidos', 'leads_hoy', 'ent_hoy', 'dia', 'meta', 'radar', 'armador', 'contratos', 'padrinos', 'entrada', 'salida', 'ayuda', 'objeciones', 'abrir_hub'];
+    const fuerte = ['borrar', 'como', 'cargar_algo', 'lead_noatiende', 'descartar', 'reprogramar', 'ent_novino', 'ent_venta', 'lead_nuevo', 'ent_nueva', 'ent_desde_lead', 'vencidos', 'leads_hoy', 'ent_hoy', 'dia', 'meta', 'radar', 'armador', 'contratos', 'padrinos', 'entrada', 'salida', 'ayuda', 'objeciones', 'abrir_hub'];
 
     if (p.esperando === 'confirmar') {
       if (d.intent === 'si') { pend = null; return ejecutar(p); }
@@ -612,20 +635,24 @@
       const dd = p.datos, k = p.esperando;
       if (nuevo && fuerte.includes(d.intent) && !['ent_nueva', 'ent_desde_lead'].includes(d.intent)) { pend = null; return null; }
       const c = H.cuando(s), extra = I.entrevista(texto);
-      if (k === 'cliente') dd.cliente = extra.cliente || H.titulo(s.split(' ').slice(0, 4).join(' '));
-      if (k === 'fecha') { if (c.fecha) dd.fecha = c.fecha; else return ok('¿Qué día? Por ejemplo: mañana, el jueves o el 15.'); }
-      if (k === 'hora') { if (c.hora) dd.hora = c.hora; else { const n = H.numero(s); if (n != null && n >= 7 && n <= 22) dd.hora = String(n).padStart(2, '0') + ':00'; else return ok('¿A qué hora? Por ejemplo: a las 10 o a las 18 y 30.'); } }
-      if (k === 'lugar') { const l = I.lugar(s); if (l) dd.lugar = l; else return ok('¿En la agencia, a domicilio o virtual?'); }
-      if (k === 'vehiculo') dd.vehiculo = extra.vehiculo || I.interes('quiere ' + s) || H.titulo(s);
-      if (k === 'domicilio') dd.domicilio = H.titulo(s);
-      if (k === 'auto_usado') {
+      // Primero se guarda todo lo que haya dicho, conteste o no lo que se le preguntó
+      if (!dd.fecha && c.fecha) dd.fecha = c.fecha;
+      if (!dd.hora && c.hora) dd.hora = c.hora;
+      if (!dd.lugar && extra.lugar) dd.lugar = extra.lugar;
+      if (!dd.vehiculo && extra.vehiculo) dd.vehiculo = extra.vehiculo;
+      if (k === 'cliente' && !dd.cliente) dd.cliente = extra.cliente || H.titulo(s.split(' ').slice(0, 4).join(' '));
+      if (k === 'hora' && !dd.hora) { const n = H.numero(s); if (n != null && n >= 7 && n <= 22) dd.hora = String(n).padStart(2, '0') + ':00'; }
+      if (k === 'vehiculo' && !dd.vehiculo) dd.vehiculo = I.interes('quiere ' + s) || H.titulo(s);
+      if (k === 'domicilio' && !dd.domicilio) dd.domicilio = H.titulo(s);
+      if (k === 'auto_usado' && !dd.auto_usado) {
         const f = dd._flota.find(x => H.parecido(s, x) >= .7);
         dd.auto_usado = f || (/particular|mio|propio|mi auto|el mio/.test(s) ? 'Vehículo particular' : null);
         if (!dd.auto_usado) return ok(`¿Cuál? ${dd._flota.join(', ')} o particular.`);
       }
-      if (!dd.fecha && c.fecha) dd.fecha = c.fecha;
-      if (!dd.hora && c.hora) dd.hora = c.hora;
-      if (!dd.lugar && extra.lugar) dd.lugar = extra.lugar;
+      // Si lo que se preguntó sigue sin respuesta, se vuelve a preguntar con un ejemplo
+      if (k === 'fecha' && !dd.fecha) return ok('¿Qué día? Por ejemplo: mañana, el jueves o el 15.');
+      if (k === 'hora' && !dd.hora) return ok('¿A qué hora? Por ejemplo: a las 10 o a las 18 y 30.');
+      if (k === 'lugar' && !dd.lugar) return ok('¿En la agencia, a domicilio o virtual?');
       return siguienteEnt();
     }
     if (p.tipo === 'ent_elegir_lead') {
@@ -745,6 +772,16 @@
     if (p.tipo === 'ent') return guardarEnt(p.datos);
     if (p.tipo === 'lead_cambio') { const r = await cambiarLead(p.lead, p.campos); ultimo = { tabla: 'leads', item: Object.assign({}, p.lead, p.campos) }; return resultadoGuardado(r, p.listo); }
     if (p.tipo === 'ent_cambio') { const r = await cambiarEnt(p.ent, p.campos); ultimo = { tabla: 'agenda', item: Object.assign({}, p.ent, p.campos) }; return resultadoGuardado(r, p.listo); }
+    if (p.tipo === 'borrar') {
+      const r = await Hub().guardar('delete', p.obj.tabla, { id: p.obj.item.id });
+      // Si se borra la entrevista de un lead, el lead vuelve a quedar pendiente (como en el Hub al cancelarla)
+      if (p.obj.tabla === 'agenda' && p.obj.item.lead_id) {
+        const db = await Hub().datos(), l = db.leads.find(x => String(x.id) === String(p.obj.item.lead_id));
+        if (l && l.estado === 'entrevista_pactada') await cambiarLead(l, { estado: 'pendiente' });
+      }
+      ultimo = null;
+      return resultadoGuardado(r, `Listo, borré ${p.obj.tabla === 'leads' ? 'el lead' : 'la entrevista'} de ${primerNombre(p.obj.item.cliente)}.`);
+    }
     if (p.tipo === 'asistencia') {
       const geo = await new Promise(res => {
         if (!navigator.geolocation) return res(null);
