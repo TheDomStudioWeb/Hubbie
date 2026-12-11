@@ -89,3 +89,7 @@ Para los asesores, jefes de ventas y gerencia de X5 que usan el Hub en un teléf
 - **¿Qué no hace por voz?** Cerrar una venta (contrato y código de plan), Gestoría, la solicitud online, el Gestor Documental y los informes: eso sigue en el Hub.
 
 Desarrollado por The DOM Studio Web · WhatsApp 261-3431216 · thedomstudioweb@gmail.com
+
+## Hubbie dentro del Hub Comercial
+
+En el celular, todas las herramientas del Hub (en la app Android y en el navegador del teléfono) tienen un botón rojo con un micrófono, abajo a la derecha. Al tocarlo se abre Hubbie encima de la pantalla y ya empieza a escuchar. Entiende lo mismo que la app Hubbie y usa la misma sesión del Hub, así que no pide usuario ni clave. Cuando carga o cambia algo, la pantalla del CRM se actualiza sola. Se cierra con la cruz, tocando fuera del panel o con el botón Atrás. En la PC no aparece.

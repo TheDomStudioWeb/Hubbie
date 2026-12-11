@@ -17,7 +17,10 @@
     del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
 
-  let ses = ls.get('hubbie_sesion', null);
+  // Dentro del Hub usa la misma sesión del Hub (x5_session); en la app Hubbie, la suya
+  const SES_KEY = root.HUBBIE_SESION || 'hubbie_sesion';
+  const EN_HUB = SES_KEY === 'x5_session';
+  let ses = ls.get(SES_KEY, null);
   let db = ls.get('hubbie_db', null);
   let cola = ls.get('hubbie_cola', []);
   const escuchas = [];
@@ -34,6 +37,7 @@
     return r.json();
   }
   function conSesion(body) {
+    if (EN_HUB) ses = ls.get(SES_KEY, ses); // el Hub puede haber renovado la sesión
     if (!ses) throw new Error('sin_sesion');
     return post(Object.assign({ token: ses.token }, body)).then(r => {
       if (r && r.error === 'sesion_vencida') { salir(); throw new Error('sesion_vencida'); }
@@ -47,10 +51,10 @@
     const r = await post({ action: 'login', nombre, clave });
     if (!r || !r.ok) throw new Error((r && r.error) || 'error');
     ses = { token: r.token, user: r.usuario };
-    ls.set('hubbie_sesion', ses);
+    ls.set(SES_KEY, ses);
     return ses.user;
   }
-  function salir() { ses = null; db = null; ls.del('hubbie_sesion'); ls.del('hubbie_db'); ls.del('hubbie_clave'); escuchas.forEach(f => f('salir')); }
+  function salir() { db = null; ls.del('hubbie_db'); ls.del('hubbie_clave'); if (!EN_HUB) { ses = null; ls.del(SES_KEY); } escuchas.forEach(f => f('salir')); }
   const usuario = () => ses && ses.user;
   const supervisa = () => !!(ses && SUPERVISION.includes(ses.user.rol));
   const soloLectura = () => !!(ses && (OBSERVADORES.includes(ses.user.rol) || /control|rrhh|personal/i.test(ses.user.rol || '')));
@@ -61,8 +65,8 @@
     if (db && !forzar && Date.now() - (db._t || 0) < 60000) return Promise.resolve(db);
     if (!cargando) cargando = conSesion({ action: 'datos' }).then(r => {
       if (!r || !r.ok) throw new Error((r && r.error) || 'error');
-      if (r.token_nuevo) { ses.token = r.token_nuevo; ls.set('hubbie_sesion', ses); }
-      if (r.usuario) { ses.user = r.usuario; ls.set('hubbie_sesion', ses); }
+      if (r.token_nuevo) { ses.token = r.token_nuevo; ls.set(SES_KEY, ses); }
+      if (r.usuario) { ses.user = r.usuario; ls.set(SES_KEY, ses); }
       // Lo que todavía está en la cola se vuelve a aplicar encima, para no «perderlo» de la vista
       db = { agenda: r.agenda || [], leads: r.leads || [], personal: r.personal || [], flota: r.flota || [], metas: r.metas || [], padrinos_saludar: r.padrinos_saludar || 0, _t: Date.now() };
       cola.forEach(aplicarLocal);
@@ -161,7 +165,7 @@
   const marcar = (tipo, geo) => conSesion({ action: 'asistencia_marcar', tipo, geo: geo || null });
 
   /** Abre una pantalla del Hub en el navegador (donde el vendedor ya tiene su sesión). */
-  function abrirHub(ruta) { const u = PAGES + (ruta || ''); try { window.open(u, '_system'); } catch (e) { location.href = u; } }
+  function abrirHub(ruta) { const u = PAGES + (ruta || ''); if (EN_HUB) { location.href = u; return; } try { window.open(u, '_system'); } catch (e) { location.href = u; } }
 
   root.Hub = { entrar, salir, usuarios, usuario, supervisa, soloLectura, datos, guardar, enviarCola, pendientes, stock, guia, baseSimulador, reglasArmador, contratos, padrinos, marcar, abrirHub, alSalir: (f) => escuchas.push(f), PAGES, ls };
 })(typeof window !== 'undefined' ? window : globalThis);
