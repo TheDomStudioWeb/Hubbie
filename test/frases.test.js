@@ -70,3 +70,10 @@ show('plan', 'plan para una moto 150 cuota de 120 mil sin capital');
 show('plan', 'qué le puedo ofrecer a alguien con ocho millones y quinientos mil de cuota');
 show('vehiculo', 'busca un gol trend 2018 en el radar');
 show('vehiculo', 'cuánto da la guía por un corsa dos mil doce');
+// Preguntas por la agenda de otros días (no deben cargar una entrevista)
+const agenda = [['que entrevista tengo para mañana', 'ent_hoy'], ['hobby que entrevista tengo para mañana', 'ent_hoy'], ['cuál entrevista tengo mañana', 'ent_hoy'], ['qué entrevistas hay mañana', 'ent_hoy'], ['tengo entrevista mañana', 'ent_hoy'], ['qué citas tengo mañana', 'ent_hoy'], ['qué entrevistas tengo el viernes', 'ent_hoy'], ['que tengo para mañana', 'dia'], ['a quien tengo mañana', 'dia'], ['hola hobby que tengo hoy', 'dia'],
+  ['pacté entrevista con gomez virtual hoy a las veinte', 'ent_nueva'], ['hay una entrevista nueva laura diaz el sabado a las diez', 'ent_nueva'], ['juan perez viene mañana a las once', 'ent_nueva']];
+let mal2 = 0;
+for (const [t, e] of agenda) { const r = I.detectar(t).intent; if (r !== e) { mal2++; console.log('✗', JSON.stringify(t), '→', r, '(esperaba', e + ')'); } }
+console.log(`agenda: ${agenda.length - mal2}/${agenda.length}`);
+if (mal + mal2) process.exitCode = 1;

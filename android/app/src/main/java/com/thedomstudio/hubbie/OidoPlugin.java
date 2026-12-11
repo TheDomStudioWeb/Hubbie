@@ -45,8 +45,8 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
     private static final float SAMPLE_RATE = 16000f;
     // «Hubbie» no existe en el diccionario del modelo: se escucha como la palabra más parecida que sí existe.
     // Las que el modelo no conozca se ignoran sin error.
-    private static final String[] ACTIVA = { "hola javi", "hola jabi", "hola habi", "ola javi" };
-    private static final String[] SENUELOS = { "hola", "javi", "habla", "hay", "jardin", "jaula", "javier", "gracias", "dale" };
+    private static final String[] ACTIVA = { "hola hobby", "hola hobi", "hola obi", "hola javi", "hola jabi", "hola habi", "ola hobby" };
+    private static final String[] SENUELOS = { "hola", "hobby", "javi", "habla", "hay", "jardin", "jaula", "javier", "gracias", "dale", "ojo", "lobo" };
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -219,7 +219,7 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
     @Override public void onResult(String h) {
         String t = texto(h);
         if (modoActiva) {
-            if (t.startsWith("hola") && (t.contains("javi") || t.contains("jabi") || t.contains("habi"))) {
+            if ((t.startsWith("hola") || t.startsWith("ola")) && (t.contains("hobby") || t.contains("hobi") || t.contains("obi") || t.contains("javi") || t.contains("jabi") || t.contains("habi"))) {
                 detener();
                 notifyListeners("activado", new JSObject());
             }

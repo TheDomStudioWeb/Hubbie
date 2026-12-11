@@ -11,7 +11,7 @@
   /** Saca la palabra de activación y muletillas del principio. */
   function limpiar(t) {
     let s = ' ' + N(t) + ' ';
-    s = s.replace(/^\s*(ok |oye |hey |ey |hola )?(hubbie|hubby|jabi|javi|habi|japi|hubi|jaby|abi)\b[ ,]*/, ' ');
+    s = s.replace(/^\s*(ok |oye |hey |ey |hola )?(hubbie|hubby|hobby|hobbie|hobi|jobi|obi|jabi|javi|habi|japi|hubi|jaby|abi)\b[ ,]*/, ' ');
     s = s.replace(/^\s*(bueno|che|mira|escucha|eh|este|a ver|dale)\s+(?=\S)/, ' ');
     return s.replace(/\s+/g, ' ').trim();
   }
@@ -28,6 +28,9 @@
     ['ent_novino', /\b(no (vino|llego|se presento|aparecio|vinieron)|me (cancelo|planto|dejo plantado)|cancelo la entrevista|suspendio|suspendimos|se cayo la entrevista|cancela(r)? la entrevista)\b/],
 
     // Leads y entrevistas
+    // Preguntas por la agenda: «¿qué entrevistas tengo mañana?», «¿cuántas citas hay el viernes?»
+    ['ent_hoy', /^(?!.*\b(nueva|nuevo|una entrevista|pacte|pactamos|agenda(me)?|carga(me)?|anota(me)?|converti)\b)(que|cual|cuales|cuantas|cuantos|hay|tengo|tenes|a quien|a quienes|con quien|con quienes|mostrame|decime|leeme|dime)\b.*\b(entrevista|entrevistas|citas|visitas|reuniones)\b(?!.*\b(con|para) [a-z]+ [a-z]+\b.*\b(a las|a la)\b)/],
+    ['dia', /^(?!.*\b(lead|leads|vencid[oa]s?|llamar|llamo)\b)(que|a quien|a quienes|como)\b.*\b(tengo|hay|viene)\b.*\b(hoy|manana|pasado manana|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b\s*$/],
     ['ent_desde_lead', /\b(converti|convertir|pasa(lo|la|r)? a entrevista|hace(le)? (una )?entrevista|el lead (de|a) .* (en|a) (una )?entrevista)\b/],
     ['ent_donde', /\b(donde es (la entrevista|lo de)|como llego|la direccion de|llevame (a|con)|navega(r)? (a|hasta)|mapa (de|para))\b/],
     ['seguimiento', /\b(seguimiento|lo (esta )?pensando|la (esta )?pensando|lo piensa|lo va a pensar|quedo en pensar)\b/],
@@ -46,7 +49,7 @@
     ['leads_hoy', /\b((leads|lead|llamados|llamadas) (de|para|que tengo)? ?hoy|a quien(es)? (tengo que )?llam(o|ar) hoy|que leads tengo|mis leads)\b/],
     ['ent_proxima', /\b(proxima entrevista|cual es la proxima|que sigue|que me sigue|siguiente entrevista|a que hora es la proxima)\b/],
     ['ent_hoy', /\b(entrevistas (de|para)? ?(hoy|manana)|que entrevistas tengo|tengo entrevistas|cuantas entrevistas)\b/],
-    ['dia', /\b(que tengo (hoy|para hoy|manana)|como viene (el dia|hoy)|resumen del dia|mi dia|que hay (para )?hoy|agenda (de|del) (hoy|dia))\b/],
+    ['dia', /\b(que tengo (hoy|para hoy|manana|para manana)|como viene (el dia|hoy)|resumen del dia|mi dia|que hay (para )?hoy|agenda (de|del) (hoy|dia))\b/],
     ['meta', /\b(meta|como voy|cuantas ventas|cuanto vendi|cuantas llevo|como vengo|objetivo del mes)\b/],
     ['dias', /\b(dias habiles|cuantos dias (quedan|faltan|me quedan)|cuando cierra el mes|cierre de mes)\b/],
 

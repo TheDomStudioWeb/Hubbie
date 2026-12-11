@@ -242,7 +242,7 @@
         { tarjeta: { titulo: 'Leads para hoy', filas: L.map(l => filaLead(l)) } });
     }
     if (tipo === 'ent_hoy' || tipo === 'ent_proxima') {
-      const dia = /\bmanana\b/.test(H.norm(texto)) && !/\bproxima\b/.test(H.norm(texto)) ? H.iso(H.sumar(new Date(), 1)) : hoy;
+      const dia = H.cuando(texto).fecha || hoy;
       const E = misEntrevistas(db).filter(a => diaDe(a.fecha) === dia && a.estado !== 'cancelado').sort((a, b) => horaDe(a.hora).localeCompare(horaDe(b.hora)));
       if (tipo === 'ent_proxima') {
         const p = misEntrevistas(db).filter(a => a.estado === 'pendiente' && (diaDe(a.fecha) > hoy || (diaDe(a.fecha) === hoy && horaDe(a.hora) >= ahoraHM()))).sort((a, b) => (diaDe(a.fecha) + horaDe(a.hora)).localeCompare(diaDe(b.fecha) + horaDe(b.hora)))[0];
@@ -250,10 +250,18 @@
         ultimo = { tabla: 'agenda', item: p };
         return ok(`La próxima es con ${p.cliente}, ${fechaHora(diaDe(p.fecha), horaDe(p.hora))}, ${lugarEnVoz(p)}${p.vehiculo ? ', por ' + p.vehiculo : ''}.`, { tarjeta: { titulo: 'Próxima entrevista', filas: [filaEnt(p)] } });
       }
-      const quien = dia === hoy ? 'Hoy' : 'Mañana';
+      const fv = H.fechaEnVoz(dia), quien = fv[0].toUpperCase() + fv.slice(1);
       if (!E.length) return ok(`${quien} no tenés entrevistas.`);
-      return ok(`${quien} tenés ${E.length} ${E.length === 1 ? 'entrevista' : 'entrevistas'}: ${E.slice(0, 4).map(a => `${a.cliente} ${H.horaEnVoz(horaDe(a.hora))}`).join(', ')}.`,
-        { tarjeta: { titulo: `Entrevistas de ${quien.toLowerCase()}`, filas: E.map(filaEnt) } });
+      return ok(`${quien} tenés ${E.length} ${E.length === 1 ? 'entrevista' : 'entrevistas'}: ${E.slice(0, 4).map(a => `${a.cliente} ${H.horaEnVoz(horaDe(a.hora))}`).join(', ')}${E.length > 4 ? ' y ' + (E.length - 4) + ' más' : ''}.`,
+        { tarjeta: { titulo: `Entrevistas · ${fv}`, filas: E.map(filaEnt) } });
+    }
+    if (tipo === 'dia' && (H.cuando(texto).fecha || hoy) !== hoy) {
+      const dia = H.cuando(texto).fecha, fv = H.fechaEnVoz(dia), Q = fv[0].toUpperCase() + fv.slice(1);
+      const E = misEntrevistas(db).filter(a => diaDe(a.fecha) === dia && a.estado !== 'cancelado').sort((a, b) => horaDe(a.hora).localeCompare(horaDe(b.hora)));
+      const L = misLeads(db).filter(l => ['pendiente', 'esperando_horario'].includes(l.estado) && diaDe(l.fecha_asignacion) === dia);
+      let t = E.length ? `${Q} tenés ${E.length} ${E.length === 1 ? 'entrevista' : 'entrevistas'}: ${E.slice(0, 4).map(a => `${a.cliente} ${H.horaEnVoz(horaDe(a.hora))}`).join(', ')}` : `${Q} no tenés entrevistas`;
+      t += L.length ? `, y ${L.length} ${L.length === 1 ? 'lead para llamar' : 'leads para llamar'}.` : '.';
+      return ok(t, { tarjeta: { titulo: `Tu agenda · ${fv}`, filas: [...E.map(filaEnt), ...L.map(l => filaLead(l))] } });
     }
     if (tipo === 'dia') {
       const E = misEntrevistas(db).filter(a => diaDe(a.fecha) === hoy && a.estado !== 'cancelado').sort((a, b) => horaDe(a.hora).localeCompare(horaDe(b.hora)));
