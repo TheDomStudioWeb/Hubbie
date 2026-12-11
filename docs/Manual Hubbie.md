@@ -73,6 +73,12 @@ Para los asesores, jefes de ventas y gerencia de X5 que usan el Hub en un teléf
 - Busca por **precio X5** (el que ve el cliente), del más económico al más caro, y muestra hasta 25 en la lista.
 - Se puede sumar el modelo («Onix entre 12 y 15 millones») o pedir «camionetas hasta 30 millones» (pick-ups, SUV y utilitarios).
 
+## Asistencia de otra persona (solo Gerente Comercial)
+
+- «Marcá la salida de Melisa Alanís a las 13:30» → busca su ingreso abierto y lo cierra a esa hora (sin hora, a la hora actual). Pide confirmación y queda anotado en el turno que lo marcó la gerencia.
+- Si la persona no tiene ingreso abierto, o si se pide un ingreso de otra persona, Hubbie abre Asistencia en el Hub para cargarlo a mano.
+- La marca propia («marcá mi salida») va siempre con la hora actual.
+
 ## Pausas al hablar
 
 Hubbie no corta la frase en una pausa corta: espera unos 2 segundos de silencio, y 4 si la frase quedó colgada («…el jueves a las», «…interesado en», «…y»). Para cortar antes, se toca el micrófono. Una frase puede durar hasta 45 segundos.
