@@ -67,6 +67,14 @@ Para los asesores, jefes de ventas y gerencia de X5 que usan el Hub en un teléf
 - «Practiquemos objeciones»: Hubbie hace de cliente, el vendedor responde y Hubbie le da una respuesta que funciona y lo que no conviene decir.
 - «¿Cómo respondo "lo tengo que hablar con mi señora"?»
 
+## Abrir, anotar y marcar (frases de los vendedores)
+
+- «Abrime Hugo Jiménez» → abre el lead (o la entrevista) de ese cliente en el Hub, con la búsqueda ya hecha.
+- «Teléfono no pertenece al abonado», «número equivocado», «fuera de servicio», «da buzón» → lo anota como observación en el último cliente (o en el que nombre) y sugiere descartarlo si no hay otro número.
+- «Anotale a Italo que vuelve a escribir en marzo», «agregale una observación: …» → observación en la ficha.
+- «Marcalo como descartado», «pasá a Italo como descartado» → descarta el lead.
+- «¿Cuál fue el resultado de la entrevista con Lucía?», «¿cómo le fue a Pedro Sosa?» → resultado cargado y la última nota. Si dice el día («ayer hubo una entrevista…»), busca solo ese día.
+
 ## Consultas de supervisión (Gerente, Jefe de Ventas, Referente, Supervisor)
 
 Quien supervisa puede preguntar por un vendedor nombrándolo, con o sin apellido:
