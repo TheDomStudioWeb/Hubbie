@@ -74,7 +74,15 @@
 
   /* ── Estado del botón ─────────────────────────────────────────── */
   const ESTADOS = { quieto: '', escucha: 'Te escucho…', piensa: 'Un momento…', habla: '' };
-  function estado(s) { document.body.dataset.st = s; $('estado').textContent = ESTADOS[s] || ''; }
+  // La llave cambia de cara según lo que está haciendo Hubbie
+  (function () {
+    const c = document.createElement('style'); c.textContent = HubbieLlave.css; document.head.appendChild(c);
+    ['cara', 'caraGrande', 'caraIngreso'].forEach(id => { const e = $(id); if (e) e.innerHTML = HubbieLlave.svg(); });
+  })();
+  function estado(s) {
+    document.body.dataset.st = s; $('estado').textContent = ESTADOS[s] || '';
+    ['cara', 'caraGrande'].forEach(id => { const e = $(id); if (e) e.className = 'hb-' + s; });
+  }
   Voz.alParcial((t) => { $('parcial').textContent = t; });
 
   /* ── El ciclo: escuchar → entender → responder ────────────────── */

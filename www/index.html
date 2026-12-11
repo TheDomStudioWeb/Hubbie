@@ -130,7 +130,7 @@ input[type=range] { width: 46%; accent-color: var(--x5); }
   <!-- Ingreso con el usuario del Hub -->
   <section id="vIngreso" class="ingreso hidden">
     <div class="hero">
-      <img src="img/x5-logo-blanco.png" alt="X5 Argentina">
+      <div id="caraIngreso" class="hb-quieto" style="width:96px;height:115px;margin:0 auto 12px"></div>
       <h1>Hub<span>bie</span></h1>
       <p>Tu asistente de voz del Hub Comercial.<br>Sin IA: lo que decís se entiende dentro del teléfono.</p>
     </div>
@@ -144,7 +144,7 @@ input[type=range] { width: 46%; accent-color: var(--x5); }
   <!-- Asistente -->
   <section id="vApp" class="escena hidden">
     <header class="top">
-      <img src="img/x5-logo-blanco.png" alt="X5">
+      <span id="cara" class="hb-quieto" style="width:40px;height:48px;display:block;flex:none"></span>
       <div class="marca"><b>Hubbie</b><small>Hub Comercial</small></div>
       <div class="sp"></div>
       <span class="chipU" id="chipU"></span>
@@ -153,6 +153,7 @@ input[type=range] { width: 46%; accent-color: var(--x5); }
 
     <div class="charla" id="charla">
       <div class="vacio" id="vacio">
+        <div id="caraGrande" class="hb-quieto" style="width:110px;height:132px;margin:0 auto 10px"></div>
         <h2 id="saludo">Hola</h2>
         <p>Decí «Hola Hubbie» o tocá el micrófono, y hablame como a un compañero.<br>Por ejemplo: «hay un lead nuevo» o «¿qué tengo hoy?».</p>
       </div>
@@ -199,6 +200,7 @@ input[type=range] { width: 46%; accent-color: var(--x5); }
 </div>
 
 <script src="capacitor.js" onerror="this.remove()"></script>
+<script src="js/llave.js"></script>
 <script src="js/hablar.js"></script>
 <script src="js/intenciones.js"></script>
 <script src="js/armador.js"></script>
