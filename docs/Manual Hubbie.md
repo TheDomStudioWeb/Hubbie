@@ -67,6 +67,16 @@ Para los asesores, jefes de ventas y gerencia de X5 que usan el Hub en un teléf
 - «Practiquemos objeciones»: Hubbie hace de cliente, el vendedor responde y Hubbie le da una respuesta que funciona y lo que no conviene decir.
 - «¿Cómo respondo "lo tengo que hablar con mi señora"?»
 
+## Radar por precio
+
+- «Dame un listado de autos de 12 a 15 millones», «autos entre 12 y 15 palos», «qué hay hasta 13 millones», «autos de más de 20 millones», «algo alrededor de 13 millones» (±10 %).
+- Busca por **precio X5** (el que ve el cliente), del más económico al más caro, y muestra hasta 25 en la lista.
+- Se puede sumar el modelo («Onix entre 12 y 15 millones») o pedir «camionetas hasta 30 millones» (pick-ups, SUV y utilitarios).
+
+## Pausas al hablar
+
+Hubbie no corta la frase en una pausa corta: espera unos 2 segundos de silencio, y 4 si la frase quedó colgada («…el jueves a las», «…interesado en», «…y»). Para cortar antes, se toca el micrófono. Una frase puede durar hasta 45 segundos.
+
 ## Abrir, anotar y marcar (frases de los vendedores)
 
 - «Abrime Hugo Jiménez» → abre el lead (o la entrevista) de ese cliente en el Hub, con la búsqueda ya hecha.

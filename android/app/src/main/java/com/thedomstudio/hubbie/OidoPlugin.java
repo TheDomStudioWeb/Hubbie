@@ -212,8 +212,24 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
     /* ── Reconocedor de Google (del teléfono), con control propio ── */
     private SpeechRecognizer google;
     private PluginCall llamadaG;
+    /* Pausas al hablar: no se corta en un silencio corto. «…a las», «…y», «…para» esperan más. */
+    private static final java.util.regex.Pattern COLGADA = java.util.regex.Pattern.compile(
+        "(?i)\\b(y|o|a|al|de|del|el|la|los|las|un|una|para|con|en|que|por|es|se llama|tel[eé]fono|n[uú]mero|a las|el d[ií]a|interesad[oa] en|quiere|busca|entre|hasta|desde|mil|millones?)$");
+    private static long pausa(String t) { return COLGADA.matcher(t.trim()).find() ? 4000L : 2300L; }
+
     private String parcialG = "";
-    private final Runnable topeG = () -> cerrarG(parcialG, true);
+    private final StringBuilder acumG = new StringBuilder();
+    private boolean parandoG = false;
+    private long inicioG = 0L, topeMsG = 40000L;
+    private Intent intentG = null;
+    private String textoG() { return (acumG + " " + parcialG).trim().replaceAll("\\s+", " "); }
+    private final Runnable topeG = () -> cerrarG(textoG(), true);
+    private final Runnable pausaG = () -> cerrarG(textoG(), true);
+    private void otroTramoG() {
+        main.removeCallbacks(pausaG);
+        main.postDelayed(pausaG, pausa(textoG()));
+        try { google.cancel(); google.startListening(intentG); } catch (Exception e) { cerrarG(textoG(), true); }
+    }
 
     @PluginMethod
     public void escucharGoogle(PluginCall call) {
@@ -229,7 +245,8 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
         if (!SpeechRecognizer.isRecognitionAvailable(getContext())) { call.reject("Google no está disponible en este teléfono"); return; }
         cerrarG(null, false);
         detener(); // la escucha de «Hola Hubbie» suelta el micrófono antes de que lo tome Google
-        llamadaG = call; parcialG = "";
+        llamadaG = call; parcialG = ""; acumG.setLength(0); parandoG = false; inicioG = System.currentTimeMillis();
+        topeMsG = 40000L; // tope total de una frase; si no dice nada, el reconocedor corta solo
         main.postDelayed(() -> abrirG(call), 300);
     }
     private void abrirG(PluginCall call) {
@@ -239,38 +256,51 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
             google = SpeechRecognizer.createSpeechRecognizer(getContext());
             google.setRecognitionListener(new android.speech.RecognitionListener() {
                 @Override public void onReadyForSpeech(Bundle b) { notifyListeners("escuchando", new JSObject()); }
-                @Override public void onBeginningOfSpeech() {}
+                @Override public void onBeginningOfSpeech() { main.removeCallbacks(pausaG); }
                 @Override public void onRmsChanged(float v) {}
                 @Override public void onBufferReceived(byte[] b) {}
                 @Override public void onEndOfSpeech() {}
-                @Override public void onError(int e) { cerrarG(parcialG, true); }
+                @Override public void onError(int e) {
+                    // Un silencio después de haber dicho algo: se sigue escuchando por si continúa
+                    boolean silencio = e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT;
+                    if (silencio && !parandoG && !textoG().isEmpty() && System.currentTimeMillis() - inicioG < topeMsG) { otroTramoG(); return; }
+                    cerrarG(textoG(), true);
+                }
                 @Override public void onResults(Bundle b) {
                     ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                    cerrarG(r != null && !r.isEmpty() ? r.get(0) : parcialG, true);
+                    String seg = r != null && !r.isEmpty() ? r.get(0) : parcialG;
+                    if (acumG.length() > 0) acumG.append(' ');
+                    acumG.append(seg); parcialG = "";
+                    JSObject o = new JSObject(); o.put("texto", textoG()); notifyListeners("parcial", o);
+                    if (parandoG || System.currentTimeMillis() - inicioG >= topeMsG) { cerrarG(textoG(), true); return; }
+                    otroTramoG();
                 }
                 @Override public void onPartialResults(Bundle b) {
                     ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) {
+                        main.removeCallbacks(pausaG);
                         parcialG = r.get(0);
-                        JSObject o = new JSObject(); o.put("texto", parcialG); notifyListeners("parcial", o);
+                        JSObject o = new JSObject(); o.put("texto", textoG()); notifyListeners("parcial", o);
                     }
                 }
                 @Override public void onEvent(int t, Bundle b) {}
             });
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intentG = i;
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-AR");
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
             google.startListening(i);
             main.removeCallbacks(topeG);
-            main.postDelayed(topeG, call.getLong("maxMs", 12000L) + 3000L);
+            main.postDelayed(topeG, topeMsG + 3000L);
         } catch (Exception e) { llamadaG = null; call.reject("No pude abrir el reconocedor de Google: " + e.getMessage()); }
     }
     /** Cierra la escucha de Google y entrega lo que haya (null = sin entregar). Siempre libera el micrófono. */
     private void cerrarG(String texto, boolean rearmar) {
-        main.removeCallbacks(topeG);
+        main.removeCallbacks(topeG); main.removeCallbacks(pausaG);
         if (google != null) { try { google.cancel(); google.destroy(); } catch (Exception ignored) {} google = null; }
         if (llamadaG != null) {
             PluginCall c = llamadaG; llamadaG = null;
@@ -280,7 +310,7 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
         if (rearmar && activaPedida && llamada == null) main.postDelayed(this::arrancarActiva, 1500);
     }
     @PluginMethod
-    public void pararGoogle(PluginCall call) { main.post(() -> { cerrarG(parcialG, true); call.resolve(); }); }
+    public void pararGoogle(PluginCall call) { main.post(() -> { parandoG = true; cerrarG(textoG(), true); call.resolve(); }); }
 
     /* ── Resultados de Vosk ─────────────────────────────────────── */
     private String texto(String json) {
@@ -292,7 +322,7 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
         JSObject o = new JSObject(); o.put("texto", (dicho + " " + p).trim());
         notifyListeners("parcial", o);
         // Mientras habla, se estira el tiempo; el silencio lo cierra
-        if (!p.isEmpty()) { main.removeCallbacks(silencio); main.postDelayed(silencio, 2500); }
+        if (!p.isEmpty()) { main.removeCallbacks(silencio); main.postDelayed(silencio, 3000); }
     }
     @Override public void onResult(String h) {
         String t = texto(h);
@@ -307,9 +337,9 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
         if (!t.isEmpty()) {
             if (dicho.length() > 0) dicho.append(' ');
             dicho.append(t);
-            // Una pausa después de decir algo cierra la frase
+            // Una pausa larga después de decir algo cierra la frase (más larga si quedó colgada: «…a las»)
             main.removeCallbacks(silencio);
-            main.postDelayed(silencio, 1500);
+            main.postDelayed(silencio, pausa(dicho.toString()));
         }
     }
     @Override public void onFinalResult(String h) {
