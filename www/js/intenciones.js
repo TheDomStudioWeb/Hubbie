@@ -17,9 +17,9 @@
   }
   /** Lo que el reconocedor suele escribir mal: «lid», «liz», «link», «list» son «lead». */
   const OIDO_MAL = [
-    [/\b(lid|liz|lis|lio|list|link|links|lit|leed|lif|lead s|li|lee)\b(?=\s+(nuevo|nueva|de|para|que|a|y|$)|$)/g, 'lead'],
-    [/\b(un|el|otro|este|nuevo|cargar|cargame|carga|anota|anotame|agrega|agregame|tengo|hay|mis|los)\s+(lid|liz|lis|lio|list|link|lit|leed|lif|lee)\b/g, '$1 lead'],
-    [/\b(lid|liz|lio|link)\b(?=\s+(de|a)\s+[a-z])/g, 'lead'],
+    [/\b(lid|liz|lis|lio|lin|lind|lim|list|link|links|lit|leed|lif|lead s|li|lee)\b(?=\s+(nuevo|nueva|de|para|que|a|y|$)|$)/g, 'lead'],
+    [/\b(un|el|otro|este|nuevo|cargar|cargame|carga|anota|anotame|agrega|agregame|tengo|hay|mis|los)\s+(lid|liz|lis|lio|lin|lind|lim|list|link|lit|leed|lif|lee)\b/g, '$1 lead'],
+    [/\b(lid|liz|lio|lin|lind|lim|link)\b(?=\s+(de|a|del)\s+[a-z])/g, 'lead'],
     [/\b(lids|lists|links|lies|lis)\b/g, 'leads'],
     [/\bcargando\b/g, 'cargame'],
     [/\b(entre vista|entrevistas?s)\b/g, 'entrevista'],
@@ -36,7 +36,7 @@
   const R = [
     ['como', /^(como|de que manera|que tengo que decir para|que (te )?digo para) (puedo|hago|se|hacemos|tengo que|le hago|cargo|paso|agendo|busco|armo)\b/],
     ['borrar', /\b(borra(r|lo|la|me|le)?|borres|elimina(r|lo|la|me)?|elimines|sacame|quitame)\b/],
-    ['ver_cliente', /\b(busca(me|r)?|encontra(me)?|mostra(me)?|decime|dame|abri(me)?|ver|que (datos|info) (hay|tenes|tengo))\b.*\b(lead|cliente|clienta|contacto|prospecto|datos|ficha|telefono|numero)\b(?!.*\b(radar|guia|agencia|agencias)\b)|\b(datos|ficha|telefono|numero|info) de [a-z]+/],
+    ['ver_cliente', /^(que|cual|cuando|como|donde|a que hora) (quiere|busca|le interesa|necesita|es el telefono de|es el numero de|es el cel de|lo llamo a|la llamo a|tengo que llamar a|tiene|quedo|esta|anda)\b(?!.*\b(radar|guia|agencia|agencias|plan|meta)\b)|\b(busca(me|r)?|encontra(me)?|mostra(me)?|decime|dame|abri(me)?|ver|que (datos|info) (hay|tenes|tengo))\b.*\b(lead|cliente|clienta|contacto|prospecto|datos|ficha|telefono|numero)\b(?!.*\b(radar|guia|agencia|agencias)\b)|\b(datos|ficha|telefono|numero|info) de [a-z]+/],
     ['cancelar', /^(cancela(lo)?|deja(lo)?( nomas)?|nada|olvidalo|olvidate|no importa|para|basta|chau|salir|anula(lo)?)$/],
     ['ayuda', /\b(que (podes|sabes|puedo) (hacer|decir|pedir)|ayuda|ayudame|comandos|que (te )?puedo pedir|como (se usa|funciona|te hablo))\b/],
     ['repetir', /^(repeti(lo|me)?|como|que dijiste|otra vez|no (te )?escuche|perdon)$/],
@@ -264,7 +264,7 @@
   /** Vehículo para Radar y Guía: {texto, anio}. */
   function vehiculo(texto) {
     const s = limpiar(texto);
-    let t = s.replace(/\b(busca(me|r)?|buscame|en el radar|radar|en (las )?agencias|stock|cuanto (esta|sale|cuesta|vale|valen|da|toma|tomamos|le tomamos|se toma)|en la guia|guia|cca|planilla|por|para (el )?cliente|tenes|hay|algun|alguna|que hay de|valor de toma|de toma|un|una|el|la|los|las|de|del|en|precio|precios|me|nos|x5)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    let t = s.replace(/\b(busca(me|r)?|buscame|en el radar|radar|en (las )?agencias|stock|cuanto (esta|sale|cuesta|vale|valen|da|toma|tomamos|le tomamos|se toma)|en la guia|guia|cca|planilla|por|para (el )?cliente|tenes|hay|algun|alguna|que hay de|valor de toma|de toma|un|una|el|la|los|las|de|del|en|precio|precios|me|nos|x5|cual|cuales|cuanto|cuantos|que|es|son|mas|menos|viejo|vieja|viejos|antiguo|antigua|nuevo|barato|barata|economico|caro|tenes|tienes|teneis|tenemos|tiene|ano|anos|modelo|modelos|sale|salen|cuesta|esta|estan|hay|cual es|el de|dame|decime|mostrame|lista|todos|todas|y)\b/g, ' ').replace(/\s+/g, ' ').trim();
     let anio = null;
     const f = H.fichas(t);
     f.forEach(x => { if (x.tipo === 'num' && x.valor >= 1990 && x.valor <= 2035) anio = Math.round(x.valor); });

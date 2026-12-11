@@ -30,24 +30,7 @@
       const r = await OIDO.escuchar({ maxMs: maxMs || 12000 });
       return (r && r.texto) || '';
     }
-    if (GSR && cfg.motor === 'google') {
-      try { const pm = await GSR.checkPermissions(); if (!pm || pm.speechRecognition !== 'granted') await GSR.requestPermissions(); } catch (e) {}
-      // El reconocedor de Google queda ocupado un instante después de cada uso: se libera y se espera antes de volver a abrirlo
-      try { await GSR.stop(); } catch (e) {}
-      await new Promise(r => setTimeout(r, 450));
-      for (let intento = 0; intento < 2; intento++) {
-        try {
-          const r = await GSR.start({ language: 'es-AR', maxResults: 1, partialResults: false, popup: false });
-          return (r && r.matches && r.matches[0]) || '';
-        } catch (e) {
-          const m = String((e && (e.message || e.code)) || e);
-          if (/busy|ocupado|\b8\b|client|\b5\b/i.test(m) && intento === 0) { try { await GSR.stop(); } catch (x) {} await new Promise(r => setTimeout(r, 700)); continue; }
-          if (/permis|denied|\b9\b/i.test(m)) throw new Error('permiso');
-          return ''; // silencio, sin coincidencias o se cortó: se cierra sin error
-        }
-      }
-      return '';
-    }
+    if (GSR && cfg.motor === 'google') return escucharGoogle(maxMs);
     // Navegador (pruebas en la computadora)
     const SR = root.SpeechRecognition || root.webkitSpeechRecognition;
     if (!SR) throw new Error('sin_reconocedor');
@@ -61,7 +44,38 @@
       webRec.start();
     });
   }
+  // Google: el resultado se arma con los parciales y se cierra solo por silencio, por tope de tiempo
+  // o al tocar el botón. Así nunca queda «escuchando» colgado.
+  let cortarGoogle = null;
+  async function escucharGoogle(maxMs) {
+    try { const pm = await GSR.checkPermissions(); if (!pm || pm.speechRecognition !== 'granted') await GSR.requestPermissions(); } catch (e) {}
+    try { await GSR.stop(); } catch (e) {}
+    await new Promise(r => setTimeout(r, 300));
+    return new Promise((res) => {
+      let ultimo = '', fin = false, silencio = null, h1 = null, h2 = null;
+      const terminar = (t) => {
+        if (fin) return; fin = true;
+        clearTimeout(tope); clearTimeout(silencio); cortarGoogle = null;
+        try { h1 && h1.remove(); } catch (e) {} try { h2 && h2.remove(); } catch (e) {}
+        GSR.stop().catch(() => {});
+        res((t || ultimo || '').trim());
+      };
+      const tope = setTimeout(() => terminar(), (maxMs || 12000) + 3000);
+      cortarGoogle = () => terminar();
+      Promise.all([
+        GSR.addListener('partialResults', (d) => {
+          const t = d && d.matches && d.matches[0];
+          if (t) { ultimo = t; alParcial(t); clearTimeout(silencio); silencio = setTimeout(() => terminar(), 1800); }
+        }),
+        GSR.addListener('listeningState', (d) => { if (d && d.status === 'stopped') setTimeout(() => terminar(), 500); })
+      ]).then(([a, b]) => { h1 = a; h2 = b; if (fin) { try { a.remove(); b.remove(); } catch (e) {} } }).catch(() => {});
+      GSR.start({ language: 'es-AR', maxResults: 1, partialResults: true, popup: false })
+        .then((r) => { const t = r && r.matches && r.matches[0]; if (t) terminar(t); })
+        .catch(() => terminar());
+    });
+  }
   async function parar() {
+    if (cortarGoogle) { cortarGoogle(); return; }
     try { if (OIDO) await OIDO.parar(); } catch (e) {}
     try { if (GSR) await GSR.stop(); } catch (e) {}
     try { if (webRec) webRec.stop(); } catch (e) {}

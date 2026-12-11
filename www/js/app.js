@@ -78,7 +78,7 @@
   Voz.alParcial((t) => { $('parcial').textContent = t; });
 
   /* ── El ciclo: escuchar → entender → responder ────────────────── */
-  let noEntendi = 0;
+  let noEntendi = 0, escrito = null;
   async function turno(textoEscrito, seguida) {
     if (ocupado) return;
     ocupado = true;
@@ -94,6 +94,8 @@
         }
       }
       $('parcial').textContent = '';
+      // Si mientras escuchaba escribió algo, vale lo escrito
+      if (escrito != null && textoEscrito == null) { texto = escrito; escrito = null; textoEscrito = texto; }
       if (!texto || !texto.trim()) { estado('quieto'); ocupado = false; return; }
       burbuja(texto, 'yo');
       estado('piensa');
@@ -128,7 +130,14 @@
     turno();
   };
   Voz.alActivado(() => { if (!ocupado) { if (navigator.vibrate) navigator.vibrate(40); turno(); } });
-  $('fEscribir').onsubmit = (e) => { e.preventDefault(); const t = $('iTexto').value.trim(); if (!t) return; $('iTexto').value = ''; $('iTexto').blur(); turno(t); };
+  $('fEscribir').onsubmit = async (e) => {
+    e.preventDefault(); const t = $('iTexto').value.trim(); if (!t) return; $('iTexto').value = ''; $('iTexto').blur();
+    const st = document.body.dataset.st;
+    if (st === 'escucha') { escrito = t; await Voz.parar(); return; }  // corta la escucha y usa lo escrito
+    if (st === 'habla') { await Voz.callar(); }
+    if (ocupado) { setTimeout(() => turno(t), 400); return; }
+    turno(t);
+  };
   $('chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) turno(b.textContent); });
   $('bChips').onclick = () => document.body.classList.toggle('verChips');
 

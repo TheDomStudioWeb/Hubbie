@@ -51,3 +51,8 @@ const charla = async (titulo, frases) => {
   await new Promise(r => setTimeout(r, 900));
   await charla('Prueba real 3', ['hay un lead nuevo daniel eduardo 2613431216 quiere un cronos de mis redes', 'hoy', 'sí', 'Busca el lead de Daniel Eduardo', 'para mañana tengo un lead para llamar a Daniel Eduardo', 'sí', 'hay un lead nuevo daniel eduardo', 'no', 'pasa el link de Daniel Eduardo a entrevista', 'cancelá']);
 })();
+(async () => {
+  await new Promise(r => setTimeout(r, 1500));
+  Hub.guia = async () => require('./guia-real.json');
+  await charla('Prueba real 4', ['búscame lin de daniel eduardo', 'qué quiere daniel eduardo', 'cuánto sale un corsa dos mil doce en la guía', 'cuál es el más viejo que tienes en la guía', 'cuales chevrolet corsa más viejo que tenéis en la guía el de año más antiguo', 'cuánto da la guía por un gol trend', '2015', 'cuánto da la guía por un corsa 2008']);
+})();

@@ -314,14 +314,17 @@
   /* ── Radar y Guía ───────────────────────────────────────────────── */
   async function radar(texto) {
     const v = I.vehiculo(texto);
+    // «Buscá a Daniel Eduardo»: si lo buscado es un cliente y no un auto, se muestra el cliente
+    if (v.texto && !v.anio) {
+      const db = await Hub().datos();
+      const L = buscar(v.texto, [...misLeads(db), ...misEntrevistas(db)]);
+      if (L.length && H.parecido(v.texto, L[0].cliente) >= Math.max(1, v.texto.split(' ').length - .3)) return procesar_('buscá el lead de ' + v.texto);
+    }
     if (!v.texto) { pend = { tipo: 'radar', esperando: 'vehiculo' }; return ok('¿Qué auto busco? Decime marca, modelo y año si lo sabés.'); }
     let st;
     try { st = await Hub().stock(); } catch (e) { return ok(/sin_permiso/.test(e.message) ? 'Tu usuario no tiene acceso al Radar.' : 'No pude abrir el Radar. Revisá la conexión.'); }
     const pals = v.texto.split(' ').filter(w => w.length > 1);
-    const L = (st.autos || []).filter(a => {
-      const t = H.norm(`${a.marca} ${a.modelo} ${a.version || ''}`);
-      return pals.every(w => t.includes(w)) && (!v.anio || a.anio === v.anio);
-    }).map(a => ({ a, x5: A.precioX5(a) })).filter(o => o.x5).sort((x, y) => x.x5 - y.x5);
+    const L = (st.autos || []).filter(a => coincide(`${a.marca} ${a.modelo} ${a.version || ''}`, pals) && (!v.anio || a.anio === v.anio)).map(a => ({ a, x5: A.precioX5(a) })).filter(o => o.x5).sort((x, y) => x.x5 - y.x5);
     const que = H.titulo(v.texto) + (v.anio ? ' ' + v.anio : '');
     if (!L.length) return ok(`No hay ${que} en el Radar hoy.`);
     const min = L[0], max = L[L.length - 1];
@@ -329,35 +332,71 @@
     t += `. El más económico es ${min.a.marca} ${min.a.modelo} ${min.a.anio}${min.a.km != null ? ', con ' + Math.round(min.a.km / 1000) + ' mil kilómetros' : ''}.`;
     return ok(t, { tarjeta: { titulo: `Radar · ${que}`, filas: L.slice(0, 12).map(o => ({ t: `${o.a.marca} ${o.a.modelo} ${o.a.version || ''} ${o.a.anio || ''}`.replace(/\s+/g, ' '), s: `${H.pesos(o.x5)} precio X5${o.a.km != null ? ' · ' + o.a.km.toLocaleString('es-AR') + ' km' : ''}`, url: o.a.url || '' })) } });
   }
+  // Nombres con que se dice un modelo y cómo figura en la guía
+  const ALIAS_GUIA = { corsa: 'chevrolet classic', 's10': 's 10', 'sw4': 'sw 4', 'trend': 'gol trend', 'vw': 'volkswagen', 'chevy': 'chevrolet' };
+  const compacto = (t) => H.norm(t).replace(/[^a-z0-9]/g, '');
+  function coincide(texto, pals) {
+    const t = H.norm(texto), c = compacto(texto);
+    return pals.every(w => t.includes(w) || c.includes(compacto(w)));
+  }
   async function guia(texto) {
+    const s = H.norm(texto);
     const v = I.vehiculo(texto);
-    if (!v.texto) { pend = { tipo: 'guia', esperando: 'vehiculo' }; return ok('¿Qué auto busco en la guía? Marca, modelo y año.'); }
+    const pideViejo = /\b(mas viejo|mas vieja|mas antiguo|mas antigua|desde que ano|desde cuando|que anos|primer ano)\b/.test(s);
     let g;
     try { g = await Hub().guia(); } catch (e) { return ok('No pude abrir la guía CCA. Revisá la conexión.'); }
-    const pals = v.texto.split(' ').filter(w => w.length > 1);
-    const hits = [];
-    Object.entries(g.marcas || {}).forEach(([marca, modelos]) => Object.entries(modelos).forEach(([modelo, versiones]) => {
-      const base = H.norm(marca + ' ' + modelo);
-      versiones.forEach(([version, anios]) => {
-        const t = base + ' ' + H.norm(version);
-        if (!pals.every(w => t.includes(w))) return;
-        Object.entries(anios).forEach(([anio, valor]) => { if (!v.anio || anio === String(v.anio)) hits.push({ marca, modelo, version, anio, valor }); });
-      });
-    }));
+    const anios = new Set();
+    Object.values(g.marcas || {}).forEach(ms => Object.values(ms).forEach(vs => vs.forEach(([, a]) => Object.keys(a).forEach(x => x !== '0km' && anios.add(+x)))));
+    const lista = [...anios].sort((a, b) => a - b), desde = lista[0], hasta = lista[lista.length - 1];
+    const mes = (g.mes || '').slice(5, 7);
+    const nomMes = mes ? ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+mes - 1] : '';
+    if (!v.texto) {
+      if (pideViejo || /\bguia\b/.test(s)) return ok(`La guía CCA${nomMes ? ' de ' + nomMes : ''} trae valores de ${desde} a ${hasta}, y los 0 km. Antes de ${desde} no figura.`);
+      pend = { tipo: 'guia', esperando: 'vehiculo' }; return ok('¿Qué auto busco en la guía? Marca, modelo y año.');
+    }
+    const buscarEn = (pals, anio) => {
+      const hits = [];
+      Object.entries(g.marcas || {}).forEach(([marca, modelos]) => Object.entries(modelos).forEach(([modelo, versiones]) => {
+        versiones.forEach(([version, valores]) => {
+          if (!coincide(`${marca} ${modelo} ${version}`, pals)) return;
+          Object.entries(valores).forEach(([a, valor]) => { if (!anio || a === String(anio)) hits.push({ marca, modelo, version, anio: a, valor }); });
+        });
+      }));
+      return hits;
+    };
+    let pals = v.texto.split(' ').filter(w => w.length > 1);
+    let hits = buscarEn(pals, v.anio), alias = null;
+    if (!hits.length) {
+      const otra = pals.map(w => ALIAS_GUIA[w] || w);
+      if (otra.join(' ') !== pals.join(' ')) { const h2 = buscarEn(otra.join(' ').split(' '), v.anio); if (h2.length) { hits = h2; alias = otra.join(' '); pals = otra; } }
+    }
+    if (!hits.length && pals.length > 1) {
+      // Probar con la palabra más característica (sacando la marca)
+      const sinMarca = pals.filter(w => !Object.keys(g.marcas || {}).some(m => H.norm(m) === w));
+      if (sinMarca.length && sinMarca.length < pals.length) hits = buscarEn(sinMarca, v.anio);
+    }
     const que = H.titulo(v.texto) + (v.anio ? ' ' + v.anio : '');
-    if (!hits.length) return ok(`No encontré ${que} en la guía CCA${v.anio ? '. Probá con otro año o sin el año' : ''}.`);
+    if (!hits.length) {
+      if (v.anio && v.anio < desde) return ok(`La guía CCA arranca en ${desde}: un ${que} no figura. Para ese año hay que tasarlo aparte.`);
+      const sinAnio = v.anio ? buscarEn(pals, null) : [];
+      if (sinAnio.length) { const as = [...new Set(sinAnio.map(h => h.anio))].filter(a => a !== '0km').sort(); return ok(`No hay ${que} en la guía. De ese modelo hay de ${as[0]} a ${as[as.length - 1]}.`); }
+      return ok(`No encontré ${que} en la guía CCA. Probá con la marca y el modelo, por ejemplo: Chevrolet Classic 2013.`);
+    }
+    const nota = alias ? ` En la guía figura como ${H.titulo(alias)}.` : '';
+    const anH = [...new Set(hits.map(h => h.anio))].filter(a => a !== '0km').sort();
+    if (pideViejo) {
+      const viejo = anH[0], h0 = hits.filter(h => h.anio === viejo).sort((a, b) => a.valor - b.valor);
+      return ok(`El ${H.titulo(v.texto)} más viejo de la guía es ${viejo}, entre ${H.montoEnVoz(h0[0].valor)} y ${H.montoEnVoz(h0[h0.length - 1].valor)} según la versión.${nota}`, { tarjeta: { titulo: `Guía CCA · ${H.titulo(v.texto)} ${viejo}`, filas: h0.map(h => ({ t: `${h.marca} ${h.modelo} ${h.version}`, s: `${h.anio} · ${H.pesos(h.valor)}` })) } });
+    }
     if (!v.anio) {
-      const anios = [...new Set(hits.map(h => h.anio))].filter(a => a !== '0km').sort();
-      pend = { tipo: 'guia', esperando: 'anio', texto: v.texto };
-      return ok(`¿De qué año? En la guía hay ${que} de ${anios[0]} a ${anios[anios.length - 1]}${hits.some(h => h.anio === '0km') ? ' y 0 km' : ''}.`);
+      pend = { tipo: 'guia', esperando: 'anio', texto: pals.join(' ') };
+      return ok(`¿De qué año? En la guía hay ${H.titulo(v.texto)} de ${anH[0]} a ${anH[anH.length - 1]}${hits.some(h => h.anio === '0km') ? ' y 0 km' : ''}.${nota}`);
     }
     hits.sort((a, b) => a.valor - b.valor);
     const lo = hits[0].valor, hi = hits[hits.length - 1].valor;
-    const mes = (g.mes || '').slice(5, 7);
-    const nomMes = mes ? ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+mes - 1] : '';
     const t = lo === hi ? `La guía CCA${nomMes ? ' de ' + nomMes : ''} da ${H.montoEnVoz(lo)} por un ${que}.`
       : `La guía CCA${nomMes ? ' de ' + nomMes : ''} da por un ${que} entre ${H.montoEnVoz(lo)} y ${H.montoEnVoz(hi)}, según la versión.`;
-    return ok(t + ' Es solo el valor de guía, como referencia de toma.', { tarjeta: { titulo: `Guía CCA · ${que}`, filas: hits.slice(0, 15).map(h => ({ t: `${h.marca} ${h.modelo} ${h.version}`, s: `${h.anio} · ${H.pesos(h.valor)}` })) } });
+    return ok(t + nota + ' Es solo el valor de guía, como referencia de toma.', { tarjeta: { titulo: `Guía CCA · ${que}`, filas: hits.slice(0, 15).map(h => ({ t: `${h.marca} ${h.modelo} ${h.version}`, s: `${h.anio} · ${H.pesos(h.valor)}` })) } });
   }
 
   /* ── Armador de Plan ────────────────────────────────────────────── */
@@ -748,7 +787,7 @@
     if (p.tipo === 'radar' || p.tipo === 'guia') {
       pend = null;
       if (nuevo && fuerte.includes(d.intent) && d.intent !== p.tipo) return null;
-      if (p.esperando === 'anio') { const n = H.numero(s); const anio = /0 ?km|cero/.test(s) ? '0km' : n; return guia(`${p.texto} ${anio}`); }
+      if (p.esperando === 'anio') { const n = H.numero(s); if (/0 ?km|cero/.test(s)) return guia(`${p.texto} 0km`); return guia(`${p.texto} ${n || ''}`); }
       return p.tipo === 'radar' ? radar(texto) : guia(texto);
     }
     if (p.tipo === 'objecion') {
