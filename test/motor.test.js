@@ -56,3 +56,9 @@ const charla = async (titulo, frases) => {
   Hub.guia = async () => require('./guia-real.json');
   await charla('Prueba real 4', ['búscame lin de daniel eduardo', 'qué quiere daniel eduardo', 'cuánto sale un corsa dos mil doce en la guía', 'cuál es el más viejo que tienes en la guía', 'cuales chevrolet corsa más viejo que tenéis en la guía el de año más antiguo', 'cuánto da la guía por un gol trend', '2015', 'cuánto da la guía por un corsa 2008']);
 })();
+(async () => {
+  await new Promise(r => setTimeout(r, 2200));
+  const db = await Hub.datos();
+  db.leads.push({ id: '1700000000201', cliente: 'Carina Bustos', telefono: '2611112233', interes: 'Onix', asignado_a: 'Daniel', fecha_asignacion: '2026-12-01', hora_limite: '', estado: 'pendiente', hora_contacto: '' });
+  await charla('Prueba real 5', ['cuántos lid vencidos hay', 'cambiemos la fecha de vencimiento al día jueves próximo', 'sí', 'busca el libro de daniel eduardo']);
+})();

@@ -15,6 +15,7 @@
   let ultimo = null;      // último cliente nombrado: {tabla:'leads'|'agenda', item}
   let ultimaRespuesta = null;
   let practica = null;    // práctica de objeciones en curso
+  let ultimaLista = null; // última lista que se mostró (p. ej. «vencidos»)
 
   const hoyISO = () => H.iso(new Date());
   // Id como el del Hub (milisegundos), sin repetir aunque se carguen dos cosas en el mismo instante
@@ -236,6 +237,7 @@
     if (tipo === 'vencidos') {
       const v = misLeads(db).filter(vencido).sort((a, b) => limiteLead(a) - limiteLead(b));
       if (!v.length) return ok('No tenés leads vencidos. ¡Al día!');
+      ultimaLista = 'vencidos';
       const nombres = v.slice(0, 3).map(l => l.cliente).join(', ');
       return ok(`Tenés ${v.length} ${v.length === 1 ? 'lead vencido' : 'leads vencidos'}: ${nombres}${v.length > 3 ? ' y ' + (v.length - 3) + ' más' : ''}.`,
         { tarjeta: { titulo: 'Leads vencidos', filas: v.map(l => filaLead(l)) } });
@@ -555,6 +557,14 @@
         }
         return ok(`Entrevista con ${it.cliente}, ${fechaHora(diaDe(it.fecha), horaDe(it.hora))}, ${lugarEnVoz(it)}${it.vehiculo ? ', por ' + it.vehiculo : ''}.`, { tarjeta: { titulo: 'Entrevista', filas: [filaEnt(it)] } });
       }
+      case 'reprog_vencidos': {
+        const db = await Hub().datos();
+        const V = misLeads(db).filter(l => vencido(l) && !entrevistaDeLead(db, l));
+        if (!V.length) return ok('No tenés leads vencidos para pasar.');
+        const c = H.cuando(texto);
+        if (!c.fecha && !c.hora) { pend = { tipo: 'reprog_vencidos', leads: V, esperando: 'cuando' }; return ok(`¿Para cuándo paso tus ${V.length} leads vencidos?`); }
+        return confirmar({ tipo: 'reprog_vencidos', leads: V, fecha: c.fecha || hoyISO(), hora: c.hora || '' }, `Paso ${V.length === 1 ? 'tu lead vencido' : 'tus ' + V.length + ' leads vencidos'} para ${fechaHora(c.fecha || hoyISO(), c.hora)}. ¿Confirmo?`);
+      }
       case 'cargar_algo': pend = { tipo: 'que_cargar' }; return ok('¿Qué cargo: un lead o una entrevista?');
       case 'lead_nuevo': {
         const datos = I.lead(texto);
@@ -583,6 +593,8 @@
       }
       case 'lead_noatiende': case 'seguimiento': case 'descartar': case 'esperando': case 'contactado': case 'reprogramar': case 'ent_novino': case 'ent_venta': {
         const pref = ['ent_novino', 'ent_venta'].includes(d.intent) ? 'agenda' : ['lead_noatiende', 'esperando', 'contactado'].includes(d.intent) ? 'leads' : null;
+        // «Cambiemos la fecha de vencimiento al jueves» justo después de ver los vencidos: son esos
+        if (d.intent === 'reprogramar' && !I.referencia(texto) && ultimaLista === 'vencidos') return procesar_('pasá los leads vencidos ' + texto);
         const r = await resolverCliente(texto, pref);
         if (r.nadie) return ok(r.ref ? `No encontré a ${H.titulo(r.ref)} en tus leads ni en tus entrevistas.` : '¿De qué cliente?');
         if (r.varios) { pend = { tipo: 'elegir', opciones: r.varios, intent: d.intent, texto }; return ok(`Tengo ${r.varios.length} con ese nombre: ${r.varios.map(decirOpcion).join('; ')}. ¿Cuál?`); }
@@ -675,7 +687,7 @@
     const p = pend, s = d.s;
     // Un pedido claramente distinto corta la pregunta abierta
     const nuevo = !['si', 'no', 'desconocido', 'vacio'].includes(d.intent);
-    const fuerte = ['ver_cliente', 'borrar', 'como', 'cargar_algo', 'lead_noatiende', 'descartar', 'reprogramar', 'ent_novino', 'ent_venta', 'lead_nuevo', 'ent_nueva', 'ent_desde_lead', 'vencidos', 'leads_hoy', 'ent_hoy', 'dia', 'meta', 'radar', 'armador', 'contratos', 'padrinos', 'entrada', 'salida', 'ayuda', 'objeciones', 'abrir_hub'];
+    const fuerte = ['reprog_vencidos', 'ver_cliente', 'borrar', 'como', 'cargar_algo', 'lead_noatiende', 'descartar', 'reprogramar', 'ent_novino', 'ent_venta', 'lead_nuevo', 'ent_nueva', 'ent_desde_lead', 'vencidos', 'leads_hoy', 'ent_hoy', 'dia', 'meta', 'radar', 'armador', 'contratos', 'padrinos', 'entrada', 'salida', 'ayuda', 'objeciones', 'abrir_hub'];
 
     if (p.esperando === 'confirmar') {
       if (d.intent === 'si') { pend = null; return ejecutar(p); }
@@ -749,6 +761,11 @@
       if (/esperando|horario/.test(s)) return accionSobre('esperando', p.obj, texto);
       if (/entrevista|viene|pacte|pactamos/.test(s)) return empezarEntrevista(Object.assign(I.entrevista(texto), { cliente: p.obj.item.cliente }), true);
       return null;
+    }
+    if (p.tipo === 'reprog_vencidos' && p.esperando === 'cuando') {
+      const c = H.cuando(s);
+      if (!c.fecha && !c.hora) { if (nuevo) { pend = null; return null; } return ok('¿Para cuándo? Por ejemplo: el jueves, o mañana a las 10.'); }
+      return confirmar({ tipo: 'reprog_vencidos', leads: p.leads, fecha: c.fecha || hoyISO(), hora: c.hora || '' }, `Paso ${p.leads.length === 1 ? 'tu lead vencido' : 'tus ' + p.leads.length + ' leads vencidos'} para ${fechaHora(c.fecha || hoyISO(), c.hora)}. ¿Confirmo?`);
     }
     if (p.tipo === 'lead_existe') {
       if (d.intent === 'si') { pend = { tipo: 'lead', datos: p.datos }; return siguienteLead(); }
@@ -846,6 +863,15 @@
     if (p.tipo === 'ent') return guardarEnt(p.datos);
     if (p.tipo === 'lead_cambio') { const r = await cambiarLead(p.lead, p.campos); ultimo = { tabla: 'leads', item: Object.assign({}, p.lead, p.campos) }; return resultadoGuardado(r, p.listo); }
     if (p.tipo === 'ent_cambio') { const r = await cambiarEnt(p.ent, p.campos); ultimo = { tabla: 'agenda', item: Object.assign({}, p.ent, p.campos) }; return resultadoGuardado(r, p.listo); }
+    if (p.tipo === 'reprog_vencidos') {
+      let pendiente = false, mal = 0;
+      for (const l of p.leads) {
+        const r = await cambiarLead(l, { fecha_asignacion: p.fecha, hora_limite: p.hora });
+        if (r && r.pendiente) pendiente = true; else if (r && r.ok === false) mal++;
+      }
+      const t = `Listo, pasé ${p.leads.length - mal === 1 ? '1 lead' : (p.leads.length - mal) + ' leads'} para ${fechaHora(p.fecha, p.hora)}.${mal ? ` ${mal} no se pudieron cambiar.` : ''}`;
+      return ok(pendiente ? t.replace(/\.$/, '') + ', sin señal por ahora: los mando al Hub apenas vuelva la conexión.' : t);
+    }
     if (p.tipo === 'borrar') {
       const r = await Hub().guardar('delete', p.obj.tabla, { id: p.obj.item.id });
       // Si se borra la entrevista de un lead, el lead vuelve a quedar pendiente (como en el Hub al cancelarla)

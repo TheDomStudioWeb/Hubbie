@@ -19,7 +19,9 @@
   const OIDO_MAL = [
     [/\b(lid|liz|lis|lio|lin|lind|lim|list|link|links|lit|leed|lif|lead s|li|lee)\b(?=\s+(nuevo|nueva|de|para|que|a|y|$)|$)/g, 'lead'],
     [/\b(un|el|otro|este|nuevo|cargar|cargame|carga|anota|anotame|agrega|agregame|tengo|hay|mis|los)\s+(lid|liz|lis|lio|lin|lind|lim|list|link|lit|leed|lif|lee)\b/g, '$1 lead'],
-    [/\b(lid|liz|lio|lin|lind|lim|link)\b(?=\s+(de|a|del)\s+[a-z])/g, 'lead'],
+    [/\b(lid|liz|lio|lin|lind|lim|link|libro|lindo|liga|lider)\b(?=\s+(de|a|del)\s+[a-z])/g, 'lead'],
+    [/\b(holdings|hollings|lidiando|lids)\b/g, 'leads'],
+    [/\b(bora|borar|vorrar|borre|borá|borrala|borralo)\b/g, 'borra'],
     [/\b(lids|lists|links|lies|lis)\b/g, 'leads'],
     [/\bcargando\b/g, 'cargame'],
     [/\b(entre vista|entrevistas?s)\b/g, 'entrevista'],
@@ -35,6 +37,7 @@
   /* ── Reglas de intención (el orden importa: de lo más específico a lo general) ── */
   const R = [
     ['como', /^(como|de que manera|que tengo que decir para|que (te )?digo para) (puedo|hago|se|hacemos|tengo que|le hago|cargo|paso|agendo|busco|armo)\b/],
+    ['reprog_vencidos', /\b(cambi|pas|mov|reprogram|posterg|corr)[a-z]* .*\b(vencid[oa]s|todos los leads|todos mis leads)\b|\b(vencid[oa]s)\b.*\b(para|al) (el |dia )?(lunes|martes|miercoles|jueves|viernes|sabado|manana|pasado)/],
     ['borrar', /\b(borra(r|lo|la|me|le)?|borres|elimina(r|lo|la|me)?|elimines|sacame|quitame)\b/],
     ['ver_cliente', /^(que|cual|cuando|como|donde|a que hora) (quiere|busca|le interesa|necesita|es el telefono de|es el numero de|es el cel de|lo llamo a|la llamo a|tengo que llamar a|tiene|quedo|esta|anda)\b(?!.*\b(radar|guia|agencia|agencias|plan|meta)\b)|\b(busca(me|r)?|encontra(me)?|mostra(me)?|decime|dame|abri(me)?|ver|que (datos|info) (hay|tenes|tengo))\b.*\b(lead|cliente|clienta|contacto|prospecto|datos|ficha|telefono|numero)\b(?!.*\b(radar|guia|agencia|agencias)\b)|\b(datos|ficha|telefono|numero|info) de [a-z]+/],
     ['cancelar', /^(cancela(lo)?|deja(lo)?( nomas)?|nada|olvidalo|olvidate|no importa|para|basta|chau|salir|anula(lo)?)$/],
@@ -60,7 +63,7 @@
     // Estados de lead
     ['esperando', /\b(esperando (el )?horario|espero (el )?horario|me pasa (el )?horario|me va a pasar (el )?horario)\b/],
     ['contactado', /\b(ya (lo |la )?(llame|contacte|hable)|lo contacte|la contacte|hable con|contactado|contactada)\b/],
-    ['reprogramar', /\b(reprograma(lo|la|r)?|cambia(le|r)? (la )?(fecha|hora|dia)|(lo|la|los) llamo (el|manana|pasado|hoy|a la|a las|despues|en|la semana)|pasa(me|lo|la) (el lead (de|a) )?.* para (el|manana|pasado|la semana)|move(lo|la)? para|posterga(lo|la|r)?)\b/],
+    ['reprogramar', /\b(reprograma(lo|la|r)?|(cambi|pas|mov)[a-z]* (la )?(fecha|dia|hora)( de (vencimiento|contacto|llamado))?|vencimiento|cambia(le|r)? (la )?(fecha|hora|dia)|(lo|la|los) llamo (el|manana|pasado|hoy|a la|a las|despues|en|la semana)|pasa(me|lo|la) (el lead (de|a) )?.* para (el|manana|pasado|la semana)|move(lo|la)? para|posterga(lo|la|r)?)\b/],
 
     // Consultas
     ['vencidos', /\b(vencido|vencidos|vencida|vencidas|atrasado|atrasados|me falta llamar|me faltan llamar|a quien me falta|quien me falta|tengo colgados)\b/],
@@ -110,6 +113,7 @@
     'origen vino viene desde marketplace meta facebook instagram web pagina referido referida recomendado recomendada redes publicidad anuncio ' +
     'bueno este eh che dale ok hola hubbie hubby jabi javi habi japi ' +
     'si no ya tambien otro otra mas ' +
+    'cambiar cambiemos cambia cambiale cambio fecha vencimiento vencimientos vence proximo siguiente mover movemos pasemos reprogramar reprogramemos ' +
     'llamar llamarlo llamarla llamo llama ver buscar busca buscame datos info informacion mostrame ' +
     'borra borres borrar borralo borrala elimina elimines eliminar eliminalo eliminala sacame quitame pasalo pasala pasa pasar ' +
     'necesito quiero quisiera cargar anotar agregar registrar sumar guardar dato datos voy vamos hay podes podemos favor porfa ahora rapido algo').split(' '));

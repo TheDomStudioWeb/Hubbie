@@ -202,8 +202,9 @@
         let n = (di - hoy.getDay() + 7) % 7;
         let fin = i;
         if (s === 'que' && s2 === 'viene') { if (n === 0) n = 7; fin = i + 2; }
+        if (s === 'proximo' || s === 'siguiente') { if (n === 0) n = 7; fin = i + 1; }
         if (w[i - 1] === 'proximo' || w[i - 1] === 'otro') { if (n === 0) n = 7; }
-        fecha = iso(sumar(hoy, n)); marca(['el', 'proximo', 'este', 'otro'].includes(w[i - 1]) ? i - 1 : i, fin);
+        fecha = iso(sumar(hoy, n)); marca(['el', 'proximo', 'este', 'otro', 'dia'].includes(w[i - 1]) ? i - 1 : i, fin);
         if (w[i - 2] === 'el' && w[i - 1] === 'proximo') marca(i - 2, i - 2);
         continue;
       }

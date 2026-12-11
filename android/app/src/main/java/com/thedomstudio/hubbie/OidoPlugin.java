@@ -182,7 +182,7 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
         else { activaPedida = false; call.reject("Sin permiso de micrófono"); }
     }
     private void arrancarActiva() {
-        if (!activaPedida || llamada != null || model == null) return;
+        if (!activaPedida || llamada != null || llamadaG != null || model == null) return;
         try {
             detener();
             if (recActiva == null) {
@@ -213,7 +213,7 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
     private SpeechRecognizer google;
     private PluginCall llamadaG;
     private String parcialG = "";
-    private final Runnable topeG = () -> cerrarG(parcialG);
+    private final Runnable topeG = () -> cerrarG(parcialG, true);
 
     @PluginMethod
     public void escucharGoogle(PluginCall call) {
@@ -227,9 +227,13 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
     }
     private void arrancarG(PluginCall call) {
         if (!SpeechRecognizer.isRecognitionAvailable(getContext())) { call.reject("Google no está disponible en este teléfono"); return; }
-        cerrarG(null);
-        if (modoActiva) detener(); // la escucha de «Hola Hubbie» suelta el micrófono
+        cerrarG(null, false);
+        detener(); // la escucha de «Hola Hubbie» suelta el micrófono antes de que lo tome Google
         llamadaG = call; parcialG = "";
+        main.postDelayed(() -> abrirG(call), 300);
+    }
+    private void abrirG(PluginCall call) {
+        if (llamadaG != call) return;
         try {
             if (google != null) { try { google.destroy(); } catch (Exception ignored) {} }
             google = SpeechRecognizer.createSpeechRecognizer(getContext());
@@ -239,10 +243,10 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
                 @Override public void onRmsChanged(float v) {}
                 @Override public void onBufferReceived(byte[] b) {}
                 @Override public void onEndOfSpeech() {}
-                @Override public void onError(int e) { cerrarG(parcialG); }
+                @Override public void onError(int e) { cerrarG(parcialG, true); }
                 @Override public void onResults(Bundle b) {
                     ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                    cerrarG(r != null && !r.isEmpty() ? r.get(0) : parcialG);
+                    cerrarG(r != null && !r.isEmpty() ? r.get(0) : parcialG, true);
                 }
                 @Override public void onPartialResults(Bundle b) {
                     ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
@@ -265,17 +269,18 @@ public class OidoPlugin extends Plugin implements RecognitionListener {
         } catch (Exception e) { llamadaG = null; call.reject("No pude abrir el reconocedor de Google: " + e.getMessage()); }
     }
     /** Cierra la escucha de Google y entrega lo que haya (null = sin entregar). Siempre libera el micrófono. */
-    private void cerrarG(String texto) {
+    private void cerrarG(String texto, boolean rearmar) {
         main.removeCallbacks(topeG);
         if (google != null) { try { google.cancel(); google.destroy(); } catch (Exception ignored) {} google = null; }
         if (llamadaG != null) {
             PluginCall c = llamadaG; llamadaG = null;
             JSObject r = new JSObject(); r.put("texto", texto == null ? "" : texto.trim()); c.resolve(r);
         }
-        if (activaPedida && llamada == null) main.postDelayed(this::arrancarActiva, 500);
+        // «Hola Hubbie» vuelve a escuchar solo cuando la app ya no usa el micrófono
+        if (rearmar && activaPedida && llamada == null) main.postDelayed(this::arrancarActiva, 1500);
     }
     @PluginMethod
-    public void pararGoogle(PluginCall call) { main.post(() -> { cerrarG(parcialG); call.resolve(); }); }
+    public void pararGoogle(PluginCall call) { main.post(() -> { cerrarG(parcialG, true); call.resolve(); }); }
 
     /* ── Resultados de Vosk ─────────────────────────────────────── */
     private String texto(String json) {

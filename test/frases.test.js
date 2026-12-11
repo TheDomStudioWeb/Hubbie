@@ -92,3 +92,9 @@ let mal4 = 0;
 for (const [t, e] of oido2) { const r = I.detectar(t).intent; if (r !== e) { mal4++; console.log('✗', JSON.stringify(t), '→', r, '(esperaba', e + ')'); } }
 console.log(`oído 2: ${oido2.length - mal4}/${oido2.length}`);
 if (mal4) process.exitCode = 1;
+const oido3 = [['busca el libro de daniel eduardo', 'ver_cliente'], ['cambiemos la fecha de vencimiento al día jueves próximo', 'reprogramar'], ['cambiar la fecha de vencimiento de holdings vencidos', 'reprog_vencidos'],
+  ['pasá los vencidos para el lunes', 'reprog_vencidos'], ['cambiá la fecha de juan perez para el viernes', 'reprogramar'], ['eliminar la entrevista de daniel eduardo', 'borrar'], ['borrar el lead de belen martin', 'borrar'], ['bora el lead de belen', 'borrar']];
+let mal5 = 0;
+for (const [t, e] of oido3) { const r = I.detectar(t).intent; if (r !== e) { mal5++; console.log('✗', JSON.stringify(t), '→', r, '(esperaba', e + ')'); } }
+console.log(`oído 3: ${oido3.length - mal5}/${oido3.length}`);
+if (mal5) process.exitCode = 1;
