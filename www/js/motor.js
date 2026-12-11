@@ -465,7 +465,7 @@
     const d = I.detectar(texto);
     if (d.intent === 'vacio') return null;
     if (d.intent === 'repetir' && ultimaRespuesta) return ultimaRespuesta;
-    if (d.intent === 'cancelar') { const habia = !!pend; pend = null; practica = null; return ok(habia ? 'Listo, lo dejo.' : 'Bueno.'); }
+    if (d.intent === 'cancelar') { const habia = !!pend; pend = null; practica = null; return ok(habia ? 'Listo, lo dejo.' : 'Bueno.', { fin: true }); }
 
     // ¿Hay una pregunta abierta?
     if (pend) {
@@ -476,6 +476,7 @@
     switch (d.intent) {
       case 'si': case 'no': return ok('¿Qué necesitás?');
       case 'ayuda': return ok(AYUDA);
+      case 'cargar_algo': pend = { tipo: 'que_cargar' }; return ok('¿Qué cargo: un lead o una entrevista?');
       case 'lead_nuevo': {
         const datos = I.lead(texto);
         if (datos.asignar) {
@@ -652,6 +653,12 @@
       if (/descart|no le interesa|compro/.test(s)) return accionSobre('descartar', p.obj, texto);
       if (/esperando|horario/.test(s)) return accionSobre('esperando', p.obj, texto);
       if (/entrevista|viene|pacte|pactamos/.test(s)) return empezarEntrevista(Object.assign(I.entrevista(texto), { cliente: p.obj.item.cliente }), true);
+      return null;
+    }
+    if (p.tipo === 'que_cargar') {
+      pend = null;
+      if (/\b(lead|cliente|prospecto|contacto|lid|liz|link)\b/.test(s)) { pend = { tipo: 'lead', datos: I.lead(texto) }; return siguienteLead(); }
+      if (/\b(entrevista|cita|visita)\b/.test(s)) return empezarEntrevista(I.entrevista(texto), false);
       return null;
     }
     if (p.tipo === 'plan') {

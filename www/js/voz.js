@@ -25,9 +25,9 @@
 
   /* ── Escuchar una frase ───────────────────────────────────────── */
   let webRec = null;
-  async function escuchar() {
+  async function escuchar(maxMs) {
     if (OIDO && cfg.motor === 'vosk') {
-      const r = await OIDO.escuchar({ maxMs: 12000 });
+      const r = await OIDO.escuchar({ maxMs: maxMs || 12000 });
       return (r && r.texto) || '';
     }
     if (GSR && cfg.motor === 'google') {

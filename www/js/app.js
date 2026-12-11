@@ -45,6 +45,7 @@
   const charla = $('charla');
   function burbuja(texto, quien) {
     $('vacio') && $('vacio').remove();
+    document.body.classList.add('conCharla'); document.body.classList.remove('verChips');
     const d = document.createElement('div');
     d.className = 'burbuja ' + quien;
     d.textContent = texto;
@@ -72,19 +73,20 @@
   function recortar() { while (charla.children.length > 30) charla.removeChild(charla.firstChild); }
 
   /* ── Estado del botón ─────────────────────────────────────────── */
-  const ESTADOS = { quieto: 'Tocá y hablá', escucha: 'Te escucho…', piensa: 'Un momento…', habla: 'Hablando · tocá para cortar' };
+  const ESTADOS = { quieto: '', escucha: 'Te escucho…', piensa: 'Un momento…', habla: '' };
   function estado(s) { document.body.dataset.st = s; $('estado').textContent = ESTADOS[s] || ''; }
   Voz.alParcial((t) => { $('parcial').textContent = t; });
 
   /* ── El ciclo: escuchar → entender → responder ────────────────── */
-  async function turno(textoEscrito) {
+  let noEntendi = 0;
+  async function turno(textoEscrito, seguida) {
     if (ocupado) return;
     ocupado = true;
     let texto = textoEscrito;
     try {
       if (texto == null) {
         estado('escucha'); $('parcial').textContent = '';
-        try { texto = await Voz.escuchar(); }
+        try { texto = await Voz.escuchar(seguida ? 7000 : 12000); }
         catch (e) { estado('quieto'); $('parcial').textContent = ''; ocupado = false; return aviso(/permiso/i.test(e.message) ? 'Necesito permiso para usar el micrófono.' : 'No pude usar el micrófono.'); }
       }
       $('parcial').textContent = '';
@@ -102,7 +104,9 @@
       estado('quieto');
       ocupado = false;
       // Si Hubbie hizo una pregunta, el micrófono se abre solo para la respuesta
-      if (cfg.seguida && !textoEscrito && Motor.estado() && /\?\s*$/.test(r.decir) && !r.accion) setTimeout(() => turno(), 250);
+      // Conversación seguida: después de responder vuelve a escuchar; si nadie habla, se cierra sola
+      noEntendi = /^No te entendí/.test(r.decir) ? noEntendi + 1 : 0;
+      if (cfg.seguida && !textoEscrito && !r.accion && !r.fin && noEntendi < 3) setTimeout(() => turno(null, true), 300);
     } catch (e) { console.error(e); estado('quieto'); ocupado = false; }
   }
   function aviso(t) { burbuja(t, 'hb'); Voz.decir(t); }
@@ -122,6 +126,7 @@
   Voz.alActivado(() => { if (!ocupado) { if (navigator.vibrate) navigator.vibrate(40); turno(); } });
   $('fEscribir').onsubmit = (e) => { e.preventDefault(); const t = $('iTexto').value.trim(); if (!t) return; $('iTexto').value = ''; $('iTexto').blur(); turno(t); };
   $('chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) turno(b.textContent); });
+  $('bChips').onclick = () => document.body.classList.toggle('verChips');
 
   /* ── Ajustes ───────────────────────────────────────────────── */
   const abrir = (on) => document.body.classList.toggle('abierta', on);

@@ -13,7 +13,21 @@
     let s = ' ' + N(t) + ' ';
     s = s.replace(/^\s*(ok |oye |hey |ey |hola )?(hubbie|hubby|hobby|hobbie|hobi|jobi|obi|jabi|javi|habi|japi|hubi|jaby|abi)\b[ ,]*/, ' ');
     s = s.replace(/^\s*(bueno|che|mira|escucha|eh|este|a ver|dale)\s+(?=\S)/, ' ');
-    return s.replace(/\s+/g, ' ').trim();
+    return corregir(s.replace(/\s+/g, ' ').trim());
+  }
+  /** Lo que el reconocedor suele escribir mal: «lid», «liz», «link», «list» son «lead». */
+  const OIDO_MAL = [
+    [/\b(lid|liz|lis|list|link|links|lit|leed|lif|lead s|li|lee)\b(?=\s+(nuevo|nueva|de|para|que|a|y|$)|$)/g, 'lead'],
+    [/\b(un|el|otro|este|nuevo|cargar|cargame|carga|anota|anotame|agrega|agregame|tengo|hay|mis|los)\s+(lid|liz|lis|list|link|lit|leed|lif|lee)\b/g, '$1 lead'],
+    [/\b(lids|lists|links|lies|lis)\b/g, 'leads'],
+    [/\bcargando\b/g, 'cargame'],
+    [/\b(entre vista|entrevistas?s)\b/g, 'entrevista'],
+    [/\b(hobby|hobbie|hobi)\b/g, '']
+  ];
+  function corregir(s) {
+    let t = ' ' + s + ' ';
+    OIDO_MAL.forEach(([re, v]) => { t = t.replace(re, v); });
+    return t.replace(/\s+/g, ' ').trim();
   }
   const tiene = (s, re) => re.test(s);
 
@@ -37,7 +51,7 @@
     ['descartar', /\b(descarta(lo|la|r)?|ya compro|compro en otro lado|no le interesa|no quiere (saber )?nada|perdido|fuera|baja(lo)?|no califica)\b/],
     ['lead_noatiende', /\b(no (atiende|atendio|contesta|contesto|me contesta|me contesto|responde|respondio|me atiende|me atendio)|no lo (pude|puedo) (ubicar|contactar)|no la (pude|puedo) (ubicar|contactar)|apagado|buzon|sin respuesta)\b/],
     ['ent_nueva', /\b((hay|tengo|agenda(me)?|anota(me)?|carga(me)?|pacte|pactamos|arregle|coordine|quedamos en) (una )?(nueva )?entrevista|nueva entrevista|entrevista nueva|entrevista (con|para|a)|(viene|vienen|pasa|pasan) (a la agencia|por la agencia|manana|hoy|el|pasado)|(voy|vamos) a (su )?(casa|domicilio)|videollamada con|virtual con)\b/],
-    ['lead_nuevo', /\b((hay|tengo|entro|entraron|llego|me paso|me pasaron) (un |una )?(nuevo |nueva )?(lead|leads|cliente|prospecto|consulta|contacto|interesado|interesada)|(lead|cliente|prospecto|contacto|consulta) (nuevo|nueva)|nuevo (lead|cliente|prospecto|contacto)|nueva consulta|(anota|anotame|carga|cargame|agrega|agregame|registra|registrame|sumame|suma|guarda|guardame) (un |una |este |el )?(lead|cliente|prospecto|contacto|consulta|interesado|interesada))\b/],
+    ['lead_nuevo', /\b((necesito|quiero|quisiera|vamos a|voy a|hay que|tengo que|podes|podemos|me) (cargar|anotar|agregar|registrar|sumar|guardar|cargarme|anotarme) (un |una |el |este |otro )?(nuevo |nueva )?(lead|leads|cliente|clienta|prospecto|contacto|interesado|interesada|dato)|(cargame|anotame|carga|anota) (un |una )?(dato|lead)|(hay|tengo|entro|entraron|llego|me paso|me pasaron) (un |una )?(nuevo |nueva )?(lead|leads|cliente|prospecto|consulta|contacto|interesado|interesada)|(lead|cliente|prospecto|contacto|consulta) (nuevo|nueva)|nuevo (lead|cliente|prospecto|contacto)|nueva consulta|(anota|anotame|carga|cargame|agrega|agregame|registra|registrame|sumame|suma|guarda|guardame) (un |una |este |el )?(lead|cliente|prospecto|contacto|consulta|interesado|interesada))\b/],
 
     // Estados de lead
     ['esperando', /\b(esperando (el )?horario|espero (el )?horario|me pasa (el )?horario|me va a pasar (el )?horario)\b/],
@@ -63,6 +77,7 @@
     ['salida', /\b(me voy|me retiro|marca(r|me)? (la )?salida|marca(r|me)? (el )?egreso|termine (el dia|por hoy)|me fui)\b/],
     ['objeciones', /\b(practi(c|qu)(a|ar|emos|o)|entrena(me|r|miento)?|sparring|objecion|objeciones|dame (una|otra)( dificil| facil)?|como (le )?respondo|que le digo (si|cuando)|que contesto)\b/],
 
+    ['cargar_algo', /\b(cargar|anotar|agregar|registrar|cargame|anotame|guardar) (algo|un dato|datos|una cosa|algun dato)\b|\b(quiero|necesito) que (haya|halla|aya) (algo|algun dato|un dato)\b/],
     // Acciones sobre el último cliente nombrado
     ['llamar', /^(llama(lo|la|le)?|llamar(lo|la)?|llama a|llamale a|marca(le)? a|discar?)\b/],
     ['whatsapp', /\b(whatsapp|wasap|guasap|wsp|escribi(le|rle)|manda(le)? (un )?mensaje)\b/],
@@ -89,7 +104,8 @@
     'quiere busca buscando interesa interesado le gustaria necesita pregunta pregunto consulto ' +
     'origen vino viene desde marketplace meta facebook instagram web pagina referido referida recomendado recomendada redes publicidad anuncio ' +
     'bueno este eh che dale ok hola hubbie hubby jabi javi habi japi ' +
-    'si no ya tambien otro otra mas').split(' '));
+    'si no ya tambien otro otra mas ' +
+    'necesito quiero quisiera cargar anotar agregar registrar sumar guardar dato datos voy vamos hay podes podemos favor porfa ahora rapido algo').split(' '));
 
   /** Marcadores después de los cuales viene el interés (vehículo). */
   const RE_INTERES = /\b(quiere|quiere un|quiere una|busca|esta buscando|anda buscando|le interesa|interesad[oa] en|consulta por|consulto por|pregunta por|pregunto por|pregunt[oa] por|por (un|una|el|la)|necesita|va por|para (un|una))\b/;
@@ -164,7 +180,7 @@
     const n = nombre(resto); if (n) out.cliente = n;
     // ¿Se lo asigna a otro? «asignáselo a Valeria»
     const asig = s.match(/\b(asigna(lo|la|selo|sela|le)?|pasa(selo|sela)|para) (a )?([a-z]+)$/);
-    if (asig) out.asignar = H.titulo(asig[asig.length - 1]);
+    if (asig && !/^(manana|hoy|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo|la|el|las|despues|luego|ahora)$/.test(asig[asig.length - 1])) out.asignar = H.titulo(asig[asig.length - 1]);
     void w;
     return out;
   }

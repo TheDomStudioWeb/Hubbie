@@ -77,3 +77,10 @@ let mal2 = 0;
 for (const [t, e] of agenda) { const r = I.detectar(t).intent; if (r !== e) { mal2++; console.log('✗', JSON.stringify(t), '→', r, '(esperaba', e + ')'); } }
 console.log(`agenda: ${agenda.length - mal2}/${agenda.length}`);
 if (mal + mal2) process.exitCode = 1;
+// Lo que el reconocedor escribe mal (pruebas reales del 10/12)
+const oido = [['necesito cargar un lid', 'lead_nuevo'], ['cargando un link para mañana', 'lead_nuevo'], ['hay un liz nuevo', 'lead_nuevo'], ['hay un lid nuevo', 'lead_nuevo'], ['hay un list nuevo', 'lead_nuevo'],
+  ['quiero cargar un dato', 'lead_nuevo'], ['quiero que haya algún dato', 'cargar_algo'], ['qué lids tengo vencidos', 'vencidos'], ['hola hobby hay un lead nuevo', 'lead_nuevo']];
+let mal3 = 0;
+for (const [t, e] of oido) { const r = I.detectar(t).intent; if (r !== e) { mal3++; console.log('✗', JSON.stringify(t), '→', r, '(esperaba', e + ')'); } }
+console.log(`oído: ${oido.length - mal3}/${oido.length}`);
+if (mal3) process.exitCode = 1;

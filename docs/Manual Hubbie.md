@@ -17,7 +17,7 @@ Para los asesores, jefes de ventas y gerencia de X5 que usan el Hub en un teléf
 
 ## Cómo se usa
 
-- **Tocar el botón rojo y hablar.** Cuando el vendedor deja de hablar, Hubbie entiende solo, contesta en voz alta y lo muestra en pantalla.
+- **Decir «Hola Hubbie» o tocar el micrófono rojo** (abajo, al lado de enviar). Cuando el vendedor deja de hablar, Hubbie entiende solo, contesta en voz alta y lo muestra en pantalla.
 - **Escribir:** si hay ruido, se puede escribir la frase abajo.
 - **Botones rápidos:** «¿Qué tengo hoy?», «Hay un lead nuevo», «Vencidos», etc.
 - **«Hola Hubbie»:** en Ajustes se puede activar para que se despierte con la voz mientras la app está abierta.
@@ -77,7 +77,7 @@ Para los asesores, jefes de ventas y gerencia de X5 que usan el Hub en un teléf
 - **«Hola Hubbie»:** escucha con la app abierta.
 - **Reconocimiento:** «Sin internet» (Vosk, nada sale del teléfono) o «Google» (entiende mejor algunos nombres, pero usa el servicio de Google).
 - **Voz y velocidad** de Hubbie, con las voces instaladas en el teléfono.
-- **Conversación seguida:** abre el micrófono solo cuando Hubbie pregunta algo.
+- **Conversación seguida:** después de cada respuesta Hubbie vuelve a escuchar unos segundos; si nadie habla, se cierra solo.
 - **Cambios sin enviar:** sin señal, lo cargado queda en el teléfono y se manda al Hub cuando vuelve la conexión.
 
 ## Preguntas frecuentes
